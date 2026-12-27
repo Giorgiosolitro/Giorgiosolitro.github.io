@@ -936,7 +936,7 @@
     $("consensoBtn").addEventListener("click", function () {
     ensureAudio(); beep(990);
     consensoDato = true;
-    if (phone.client && phone.connected) phone.client.publish(topic(phone.code, "comando"), "comando:continua:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+    if (phone.client && phone.connected) phone.client.publish(topic(phone.code, "comando"), "comando:consenso:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
     $("phoneConsenso").classList.add("hidden");
     if (dopoConsenso === "pulsante") mostraPulsante();
     else $("phoneMenu").classList.remove("hidden");
