@@ -163,8 +163,8 @@
 </head>
 <body>
 <main>
-  <h1>PULSANTE <span class="gold">INTESA</span></h1>
-  <p class="sub" id="sub">Il pulsante di chi è seduto in mezzo nell’Intesa Vincente, sul suo telefono.<br>Col QR del gioco si apre già collegato: senza Muse e senza installare niente.</p>
+  <h1 id="titolo">TELECOMANDO <span class="gold">INTESA A CATENA</span></h1>
+  <p class="sub" id="sub"></p>
 
   <!-- Scelta iniziale (senza codice nell'indirizzo) -->
   <section id="home">
@@ -979,9 +979,10 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
   if (squadraM) {
     document.body.classList.add("squadra-" + squadraM[1]);
     document.title = squadraM[1] === "blu" ? "Telecomando Squadra Blu" : "Telecomando Squadra Rossa";
+    $("titolo").innerHTML = squadraM[1] === "blu" ? 'TELECOMANDO <span class="gold">SQUADRA BLU</span>' : 'TELECOMANDO <span class="gold">SQUADRA ROSSA</span>';
   }
   if (qrCode) {
-    $("sub").innerHTML = "Tu sei <b>seduto in mezzo</b>: ascolta la domanda dei due compagni in piedi e, appena credi di aver capito, <b>premi il pulsante</b>: sullo schermo il tempo si ferma e hai <b>3 secondi</b> per rispondere a voce. Dopo la risposta, premilo di nuovo per far ripartire il tempo.";
+    $("sub").innerHTML = "";
     startPhone(qrCode, true);
   }
 })();
