@@ -664,6 +664,7 @@
     else if (turnoStato === "turno:altro") { b.classList.add("aspetta"); b.textContent = "Aspetta…"; b.disabled = true; }
     else if (turnoStato === "turno:parti") { b.classList.add("tocca-a-te"); b.textContent = "PARTI"; }
     else if (turnoStato === "turno:prenota") { b.textContent = "PRENOTA"; }
+    else if (turnoStato === "turno:tre-caselle") { b.classList.add("tocca-a-te"); b.textContent = "VIA CON LE TRE CASELLE!"; }
     else { b.textContent = "TOCCA A TE"; }
   }
   function resetButton() {
