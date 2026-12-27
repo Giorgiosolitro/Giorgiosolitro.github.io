@@ -115,6 +115,17 @@
   .scelta.on small { color: #5c4300; }
   .scelta.live { border-color: #ffd75e; box-shadow: 0 6px 0 #a97e12, 0 0 22px rgba(255,215,94,.55); }
   .scelta:disabled { opacity: .45; cursor: default; }
+  .comandigrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(94vw, 460px); }
+  .comando {
+    font: inherit; font-size: clamp(15px, 4.2vw, 18px); font-weight: 800; color: #fff;
+    background: linear-gradient(180deg, #1a2c63, #101e47); border: 3px solid #35509e; border-radius: 16px;
+    padding: 13px 8px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    box-shadow: 0 5px 0 #0a1430; min-height: 56px; line-height: 1.25;
+  }
+  .comando:active { transform: translateY(3px); box-shadow: 0 2px 0 #0a1430; }
+  .comando.on { background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #201600; border-color: #fff;
+    box-shadow: 0 5px 0 #a97e12, 0 0 22px rgba(255,215,94,.55); }
+  .comando:disabled { opacity: .4; cursor: default; }
 
   .how { margin-top: 26px; border: 2px solid #2a3f7d; border-radius: 20px; padding: 20px 18px; background: rgba(10,20,48,.7); }
   .how h2 { margin: 0 0 14px; font-size: 20px; color: #ffd75e; text-align: center; }
@@ -204,6 +215,7 @@
       </div>
       <button class="buzz" id="buzzBtn" type="button">PREMI!</button>
       <div class="buzzfeedback" id="buzzFeedback">Quando hai capito la parola, premi!</div>
+      <div class="comandigrid" id="comandoGrid"></div>
       <button class="btn ghost" id="phoneLeave" type="button">← Cambia codice</button>
     </div>
   </section>
@@ -625,6 +637,7 @@
     if (phone.client) { phone.client.close(); phone.client = null; }
     phone.connected = false;
     if (phone.ackTimer) { clearTimeout(phone.ackTimer); phone.ackTimer = null; }
+    if (typeof comandiSpenti === "function") comandiSpenti();
     resetButton();
   }
 
@@ -653,6 +666,16 @@
       onMessage: function (topicName, payload) {
         if (String(topicName || "").split("/").pop() !== "ack") return;
         var what = String(payload || "");
+        if (what.indexOf("comandi:") === 0) { comandiAck(what); return; }
+        if (what.indexOf("comando-ok:") === 0) {
+          ensureAudio(); beep(990);
+          feedback("✅ Fatto sullo schermo!", "#4be38a");
+          return;
+        }
+        if (what.indexOf("comando-wait:") === 0) {
+          feedback("⏳ Ora non serve, oppure non tocca alla tua squadra.", "#ffd75e");
+          return;
+        }
         if (what === "scelta-on") {
           $("sceltaSopra").disabled = false; $("sceltaSotto").disabled = false;
           $("sceltaSopra").className = "scelta live"; $("sceltaSotto").className = "scelta live";
@@ -695,6 +718,79 @@
         }
       }
     });
+  }
+
+  /* Pulsanti-comando: comandano il tablet fino alla fine senza
+     toccarlo. Sempre visibili, spenti; si accendono solo quando
+     il tablet manda ack "comandi:id=etichetta;..." (vuoto = tutti
+     spenti). Pressione: topic .../comando, payload
+     "comando:<id>:<nonce>". Risposte: "comando-ok:<id>" eseguito,
+     "comando-wait:<id>" non serve ora / non è il turno. */
+  var COMANDI = [
+    ["continua", "▶ Continua"],
+    ["riascolta", "🗣️ Riascolta la definizione"],
+    ["passo", "⏭ Passo"],
+    ["titolo", "🎵 Indovina il titolo"],
+    ["jolly", "🃏 Jolly · lettera in più"],
+    ["compra", "🛒 Compra il terzo elemento"],
+    ["non-compro", "✖ Non compro"],
+    ["rigioca", "↻ Rigioca"],
+    ["menu", "← Menù e squadre"],
+    ["gioco", "🎲 Cambia gioco"],
+    ["microfono", "🎙️ Riapri il microfono"],
+    ["detto", "🗣 Parola detta · tocca all'altro"],
+    ["vietato", "✖ Indizio vietato −1"],
+    ["termina", "⏹ Termina il turno"],
+    ["risposto", "✋ Ha risposto!"],
+    ["senza-mic", "⌨️ Senza microfono"]
+  ];
+  var comandoBtns = {};
+  (function buildComandi() {
+    var grid = $("comandoGrid");
+    COMANDI.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "comando"; b.disabled = true;
+      b.textContent = c[1]; b.setAttribute("data-comando", c[0]);
+      b.addEventListener("click", function () { pressComando(c[0]); });
+      grid.appendChild(b);
+      comandoBtns[c[0]] = b;
+    });
+  })();
+  function comandiSpenti() {
+    COMANDI.forEach(function (c) {
+      var b = comandoBtns[c[0]];
+      b.disabled = true; b.className = "comando"; b.textContent = c[1];
+    });
+  }
+  function comandiAck(what) {
+    /* what = "comandi:" + "id=etichetta;id=etichetta" (etichette
+       encodeURIComponent) oppure "comandi:" vuoto = tutti spenti. */
+    comandiSpenti();
+    var body = what.slice("comandi:".length);
+    if (!body) return;
+    body.split(";").forEach(function (part) {
+      var eq = part.indexOf("=");
+      if (eq < 0) return;
+      var id = part.slice(0, eq), label = part.slice(eq + 1);
+      var b = comandoBtns[id];
+      if (!b) return;
+      try { label = decodeURIComponent(label); } catch (e) {}
+      b.disabled = false; b.className = "comando on";
+      if (label) b.textContent = label;
+    });
+  }
+  function pressComando(id) {
+    ensureAudio();
+    beep(760);
+    if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
+    requestWakeLock();
+    if (!phone.client || !phone.connected) {
+      feedback("⚠️ Non sono ancora collegato: controlla internet e riprova tra un attimo.", "#ffd75e");
+      return;
+    }
+    var nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    phone.client.publish(topic(phone.code, "comando"), "comando:" + id + ":" + nonce);
+    feedback("📡 Comando inviato allo schermo…", "");
   }
 
   function pressBuzz() {
