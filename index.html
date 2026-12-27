@@ -113,6 +113,8 @@
   .scelta:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a1430; }
   .scelta.on { background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #201600; border-color: #fff; }
   .scelta.on small { color: #5c4300; }
+  .scelta.live { border-color: #ffd75e; box-shadow: 0 6px 0 #a97e12, 0 0 22px rgba(255,215,94,.55); }
+  .scelta:disabled { opacity: .45; cursor: default; }
 
   .how { margin-top: 26px; border: 2px solid #2a3f7d; border-radius: 20px; padding: 20px 18px; background: rgba(10,20,48,.7); }
   .how h2 { margin: 0 0 14px; font-size: 20px; color: #ffd75e; text-align: center; }
@@ -197,8 +199,8 @@
     <div class="buzzzone hidden" id="phoneBuzz">
       <p class="status" id="buzzStatus"><span class="wait">⏳ Mi collego allo schermo del gioco…</span></p>
       <div class="sceltarow">
-        <button class="scelta" id="sceltaSopra" type="button">⬆ PAROLA SOPRA<small>nella Catena, salendo</small></button>
-        <button class="scelta" id="sceltaSotto" type="button">⬇ PAROLA SOTTO<small>nella Catena, scendendo</small></button>
+        <button class="scelta" id="sceltaSopra" disabled type="button">⬆ PAROLA SOPRA<small>nella Catena, salendo</small></button>
+        <button class="scelta" id="sceltaSotto" disabled type="button">⬇ PAROLA SOTTO<small>nella Catena, scendendo</small></button>
       </div>
       <button class="buzz" id="buzzBtn" type="button">PREMI!</button>
       <div class="buzzfeedback" id="buzzFeedback">Quando hai capito la parola, premi!</div>
@@ -651,14 +653,28 @@
       onMessage: function (topicName, payload) {
         if (String(topicName || "").split("/").pop() !== "ack") return;
         var what = String(payload || "");
+        if (what === "scelta-on") {
+          $("sceltaSopra").disabled = false; $("sceltaSotto").disabled = false;
+          $("sceltaSopra").className = "scelta live"; $("sceltaSotto").className = "scelta live";
+          feedback("⬆⬇ Tocca a voi: scegliete parola sopra o parola sotto!", "#ffd75e");
+          return;
+        }
+        if (what === "scelta-off") {
+          $("sceltaSopra").disabled = true; $("sceltaSotto").disabled = true;
+          $("sceltaSopra").className = "scelta"; $("sceltaSotto").className = "scelta";
+          return;
+        }
         if (what === "scelta-sopra" || what === "scelta-sotto") {
           ensureAudio(); beep(990);
-          $("sceltaSopra").className = "scelta" + (what === "scelta-sopra" ? " on" : "");
-          $("sceltaSotto").className = "scelta" + (what === "scelta-sotto" ? " on" : "");
+          $("sceltaSopra").disabled = false; $("sceltaSotto").disabled = false;
+          $("sceltaSopra").className = "scelta live" + (what === "scelta-sopra" ? " on" : "");
+          $("sceltaSotto").className = "scelta live" + (what === "scelta-sotto" ? " on" : "");
           feedback(what === "scelta-sopra" ? "⬆ Parola sopra scelta: premi il pulsantone per partire!" : "⬇ Parola sotto scelta: premi il pulsantone per partire!", "#ffd75e");
           return;
         }
         if (what === "scelta-wait") {
+          $("sceltaSopra").disabled = true; $("sceltaSotto").disabled = true;
+          $("sceltaSopra").className = "scelta"; $("sceltaSotto").className = "scelta";
           feedback("⏳ La scelta sopra/sotto vale nella Catena, quando tocca alla tua squadra.", "#ffd75e");
           return;
         }
