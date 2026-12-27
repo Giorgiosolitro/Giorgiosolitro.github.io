@@ -216,6 +216,7 @@
   </section>
 
   <!-- Telefono col pulsante -->
+  <button id="musicaBtn" type="button" style="position:fixed;top:10px;left:12px;z-index:60;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #ffd75e;background:rgba(6,16,48,.85);color:#fff;font-weight:800;font-size:15px">🎵 Musica</button>
   <section id="phone" class="hidden">
     <div class="panel" id="phoneJoin">
       <div class="label">Scrivi il codice dello schermo del gioco</div>
@@ -891,6 +892,7 @@
     } else { cp.classList.add("hidden"); cp.style.display = "none"; }
   }
   document.addEventListener("DOMContentLoaded", function(){});
+  (function(){ var mb=$("musicaBtn"); if(mb) mb.addEventListener("click",function(){ pressComando("musica"); }); })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
   function pressComando(id) {
     ensureAudio();
