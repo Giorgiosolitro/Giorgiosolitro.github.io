@@ -102,6 +102,17 @@
     box-shadow: 0 16px 0 #6d4a0b, 0 30px 60px rgba(0,0,0,.55);
   }
   .buzzfeedback { font-size: clamp(19px, 5vw, 25px); font-weight: 800; min-height: 34px; text-align: center; line-height: 1.35; }
+  .sceltarow { display: flex; gap: 12px; width: min(92vw, 420px); }
+  .scelta {
+    flex: 1; font: inherit; font-size: clamp(17px, 4.8vw, 21px); font-weight: 900; color: #fff;
+    background: linear-gradient(180deg, #1a2c63, #101e47); border: 3px solid #35509e; border-radius: 18px;
+    padding: 14px 8px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    box-shadow: 0 6px 0 #0a1430;
+  }
+  .scelta small { display: block; font-size: 13px; font-weight: 700; color: #b9c6f2; margin-top: 4px; }
+  .scelta:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a1430; }
+  .scelta.on { background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #201600; border-color: #fff; }
+  .scelta.on small { color: #5c4300; }
 
   .how { margin-top: 26px; border: 2px solid #2a3f7d; border-radius: 20px; padding: 20px 18px; background: rgba(10,20,48,.7); }
   .how h2 { margin: 0 0 14px; font-size: 20px; color: #ffd75e; text-align: center; }
@@ -185,6 +196,10 @@
 
     <div class="buzzzone hidden" id="phoneBuzz">
       <p class="status" id="buzzStatus"><span class="wait">⏳ Mi collego allo schermo del gioco…</span></p>
+      <div class="sceltarow">
+        <button class="scelta" id="sceltaSopra" type="button">⬆ PAROLA SOPRA<small>nella Catena, salendo</small></button>
+        <button class="scelta" id="sceltaSotto" type="button">⬇ PAROLA SOTTO<small>nella Catena, scendendo</small></button>
+      </div>
       <button class="buzz" id="buzzBtn" type="button">PREMI!</button>
       <div class="buzzfeedback" id="buzzFeedback">Quando hai capito la parola, premi!</div>
       <button class="btn ghost" id="phoneLeave" type="button">← Cambia codice</button>
@@ -635,8 +650,19 @@
       },
       onMessage: function (topicName, payload) {
         if (String(topicName || "").split("/").pop() !== "ack") return;
-        if (phone.ackTimer) { clearTimeout(phone.ackTimer); phone.ackTimer = null; }
         var what = String(payload || "");
+        if (what === "scelta-sopra" || what === "scelta-sotto") {
+          ensureAudio(); beep(990);
+          $("sceltaSopra").className = "scelta" + (what === "scelta-sopra" ? " on" : "");
+          $("sceltaSotto").className = "scelta" + (what === "scelta-sotto" ? " on" : "");
+          feedback(what === "scelta-sopra" ? "⬆ Parola sopra scelta: premi il pulsantone per partire!" : "⬇ Parola sotto scelta: premi il pulsantone per partire!", "#ffd75e");
+          return;
+        }
+        if (what === "scelta-wait") {
+          feedback("⏳ La scelta sopra/sotto vale nella Catena, quando tocca alla tua squadra.", "#ffd75e");
+          return;
+        }
+        if (phone.ackTimer) { clearTimeout(phone.ackTimer); phone.ackTimer = null; }
         if (what === "ok") {
           ensureAudio(); beep(1174);
           if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
@@ -678,6 +704,21 @@
   }
   $("buzzBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); pressBuzz(); });
   $("buzzBtn").addEventListener("click", function () { pressBuzz(); });
+
+  function pressScelta(which) {
+    ensureAudio();
+    beep(760);
+    if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
+    requestWakeLock();
+    if (!phone.client || !phone.connected) {
+      feedback("⚠️ Non sono ancora collegato: controlla internet e riprova tra un attimo.", "#ffd75e");
+      return;
+    }
+    phone.client.publish(topic(phone.code, "scelta"), which);
+    feedback(which === "sopra" ? "⬆ Scelta parola sopra inviata…" : "⬇ Scelta parola sotto inviata…", "");
+  }
+  $("sceltaSopra").addEventListener("click", function () { pressScelta("sopra"); });
+  $("sceltaSotto").addEventListener("click", function () { pressScelta("sotto"); });
 
   function joinPhone() {
     ensureAudio();
