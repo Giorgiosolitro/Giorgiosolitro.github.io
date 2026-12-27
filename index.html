@@ -714,7 +714,9 @@
           b.classList.remove("tocca-a-te", "aspetta");
           if (what === "turno:tu") { b.classList.add("tocca-a-te"); b.textContent = "TOCCA A TE"; }
           else if (what === "turno:altro") { b.classList.add("aspetta"); b.textContent = "Aspetta…"; }
-          else { b.textContent = "PREMI!"; }
+          else if (what === "turno:parti") { b.classList.add("tocca-a-te"); b.textContent = "PARTI"; }
+          else if (what === "turno:prenota") { b.textContent = "PRENOTA"; }
+          else { b.textContent = "PRENOTA"; }
           return;
         }
         if (what.indexOf("comandi:") === 0) { comandiAck(what); return; }
