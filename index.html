@@ -741,6 +741,14 @@
           return;
         }
         if (what.indexOf("turno:") === 0) { turnoStato = what; applicaTurno(); return; }
+        if (what.indexOf("terzo-offerta:") === 0) {
+          var parts = what.split(":");
+          var cp = $("compraPopup");
+          $("compraTesto").textContent = Number(parts[1]).toLocaleString("it-IT") + " euro \u2192 " + Number(parts[2]).toLocaleString("it-IT") + " euro";
+          cp.classList.remove("hidden"); cp.style.display = "flex";
+          return;
+        }
+        if (what === "terzo-offerta-off") { var cp2 = $("compraPopup"); cp2.classList.add("hidden"); cp2.style.display = "none"; return; }
         if (what.indexOf("comandi:") === 0) { comandiAck(what); return; }
         if (what.indexOf("comando-ok:") === 0) {
           ensureAudio(); beep(990);
