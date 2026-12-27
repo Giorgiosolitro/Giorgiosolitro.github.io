@@ -216,7 +216,7 @@
   </section>
 
   <!-- Telefono col pulsante -->
-  <button id="musicaBtn" type="button" aria-label="Musica acceso o spento" style="position:fixed;top:10px;left:12px;z-index:60;width:54px;overflow:visible;height:54px;border-radius:50%;border:3px solid #ffd75e;background:radial-gradient(circle at 35% 30%,#7fd0ff,#1550d8 65%,#0a2f8f);color:#fff;font-size:24px;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 2px 6px rgba(255,255,255,.55)">🎵<span id="musicaStato" style="position:absolute;right:-6px;bottom:-6px;background:#00c853;color:#fff;border:2px solid #fff;border-radius:999px;font-size:11px;font-weight:900;padding:2px 7px">ON</span></button>
+  <button id="musicaBtn" type="button" aria-label="Musica acceso o spento" aria-pressed="true" style="position:fixed;top:10px;left:12px;z-index:60;width:54px;overflow:visible;height:54px;border-radius:50%;border:3px solid #ffd75e;background:radial-gradient(circle at 32% 28%,#ffd1f2,#e040c8 38%,#6a3df0 72%,#1550d8);cursor:pointer;touch-action:manipulation;color:#fff;font-size:24px;line-height:1;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 2px 6px rgba(255,255,255,.55)">🎵<span id="musicaStato" style="position:absolute;right:-6px;bottom:-6px;background:#00c853;color:#fff;border:2px solid #fff;border-radius:999px;font-size:11px;font-weight:900;padding:2px 7px">ON</span></button>
   <section id="phone" class="hidden">
     <div class="panel" id="phoneJoin">
       <div class="label">Scrivi il codice dello schermo del gioco</div>
@@ -882,6 +882,7 @@
       var eq = part.indexOf("=");
       if (eq < 0) return;
       var id = part.slice(0, eq), label = part.slice(eq + 1);
+      if (id === "musica") { try { label = decodeURIComponent(label); } catch (e) {} setMusicaIcon(label.indexOf("spento") < 0); return; }
       var b = comandoBtns[id];
       if (!b) return;
       try { label = decodeURIComponent(label); } catch (e) {}
@@ -897,7 +898,14 @@
     } else { cp.classList.add("hidden"); cp.style.display = "none"; }
   }
   document.addEventListener("DOMContentLoaded", function(){});
-  (function(){ var mb=$("musicaBtn"), on=true; if(mb) mb.addEventListener("click",function(){ on=!on; var s=$("musicaStato"); if(s){ s.textContent=on?"ON":"OFF"; s.style.background=on?"#00c853":"#d32f2f"; } mb.style.filter=on?"":"grayscale(1) opacity(.65)"; pressComando("musica"); }); })();
+  var musicaOn = true;
+  function setMusicaIcon(on) {
+    musicaOn = on;
+    var mb = $("musicaBtn"), s = $("musicaStato");
+    if (s) { s.textContent = on ? "ON" : "OFF"; s.style.background = on ? "#00c853" : "#d32f2f"; }
+    if (mb) { mb.style.filter = on ? "" : "grayscale(1) opacity(.65)"; mb.setAttribute("aria-pressed", on ? "true" : "false"); }
+  }
+  (function(){ var mb=$("musicaBtn"); if(mb) mb.addEventListener("click",function(){ if(!phone.client||!phone.connected){ pressComando("musica"); return; } setMusicaIcon(!musicaOn); pressComando("musica"); }); })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
   function pressComando(id) {
     ensureAudio();
