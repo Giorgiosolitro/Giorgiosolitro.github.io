@@ -115,6 +115,16 @@
   .scelta.on small { color: #5c4300; }
   .scelta.live { border-color: #ffd75e; box-shadow: 0 6px 0 #a97e12, 0 0 22px rgba(255,215,94,.55); }
   .scelta:disabled { opacity: .45; cursor: default; }
+  body.squadra-blu { background: radial-gradient(120% 90% at 50% 0%, #1d4ed8 0%, #0a2a6b 55%, #04163d 100%); }
+  body.squadra-rossa { background: radial-gradient(120% 90% at 50% 0%, #b91c1c 0%, #6b0a0a 55%, #3d0404 100%); }
+  body.squadra-blu .buzz { background: radial-gradient(circle at 35% 30%, #93c5fd 0%, #2563eb 45%, #1e3a8a 100%); box-shadow: 0 16px 0 #122a66, 0 30px 60px rgba(0,0,0,.55); }
+  body.squadra-rossa .buzz { background: radial-gradient(circle at 35% 30%, #fca5a5 0%, #dc2626 45%, #7f1d1d 100%); box-shadow: 0 16px 0 #5c0d0d, 0 30px 60px rgba(0,0,0,.55); }
+  body.squadra-blu .menugiochi .gioco { border-color: #60a5fa; background: linear-gradient(180deg, #1e40af, #122a66); }
+  body.squadra-rossa .menugiochi .gioco { border-color: #f87171; background: linear-gradient(180deg, #991b1b, #5c0d0d); }
+  body.squadra-blu .menugiochi .gioco.completo, body.squadra-rossa .menugiochi .gioco.completo { background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #201600; }
+  .buzz.tocca-a-te { outline: 6px solid #ffd75e; outline-offset: 6px; animation: pulsabordo 1s ease-in-out infinite alternate; }
+  @keyframes pulsabordo { from { outline-color: #ffd75e; } to { outline-color: #fff3c4; } }
+  .buzz.aspetta { filter: grayscale(.75) brightness(.55); }
   .menugiochi { display: grid; gap: 12px; width: min(94vw, 460px); margin: 0 auto; }
   .menugiochi h2 { margin: 6px 0 2px; text-align: center; color: #ffd75e; font-size: clamp(24px, 6vw, 32px); }
   .menugiochi .gioco {
@@ -689,6 +699,24 @@
       onMessage: function (topicName, payload) {
         if (String(topicName || "").split("/").pop() !== "ack") return;
         var what = String(payload || "");
+        if (what.indexOf("gioco-in-corso:") === 0) {
+          mostraPulsante();
+          feedback("🎲 Gioco già scelto: siete dentro in automatico!", "#ffd75e");
+          return;
+        }
+        if (what === "menu") {
+          $("phoneBuzz").classList.add("hidden");
+          $("phoneMenu").classList.remove("hidden");
+          return;
+        }
+        if (what.indexOf("turno:") === 0) {
+          var b = $("buzzBtn");
+          b.classList.remove("tocca-a-te", "aspetta");
+          if (what === "turno:tu") { b.classList.add("tocca-a-te"); b.textContent = "TOCCA A TE"; }
+          else if (what === "turno:altro") { b.classList.add("aspetta"); b.textContent = "Aspetta…"; }
+          else { b.textContent = "PREMI!"; }
+          return;
+        }
         if (what.indexOf("comandi:") === 0) { comandiAck(what); return; }
         if (what.indexOf("comando-ok:") === 0) {
           ensureAudio(); beep(990);
@@ -906,6 +934,11 @@
 
   /* ===== Apertura col QR: ?buzz=CODICE -> subito il pulsantone ===== */
   var qrCode = codeFromUrl();
+  var squadraM = String(window.location.search || "").match(/[?&]squadra=(blu|rossa)/);
+  if (squadraM) {
+    document.body.classList.add("squadra-" + squadraM[1]);
+    document.title = squadraM[1] === "blu" ? "Telecomando Squadra Blu" : "Telecomando Squadra Rossa";
+  }
   if (qrCode) {
     $("sub").innerHTML = "Tu sei <b>seduto in mezzo</b>: ascolta la domanda dei due compagni in piedi e, appena credi di aver capito, <b>premi il pulsante</b>: sullo schermo il tempo si ferma e hai <b>3 secondi</b> per rispondere a voce. Dopo la risposta, premilo di nuovo per far ripartire il tempo.";
     startPhone(qrCode, true);
