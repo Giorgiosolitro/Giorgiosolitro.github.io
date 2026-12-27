@@ -248,7 +248,7 @@
 
     <div class="buzzzone hidden" id="phoneBuzz">
       <div id="menuSlot" style="align-self:flex-start"></div>
-      <p class="status" id="buzzStatus"><span class="wait">⏳ Mi collego allo schermo del gioco…</span></p>
+      <p class="status" id="buzzStatus" style="font-size:28px;line-height:1;margin:4px 0"><span class="bad">🔴</span></p>
       <div class="sceltarow hidden" id="sceltaRow">
         <button class="scelta" id="sceltaSopra" disabled type="button">⬆ PAROLA SOPRA<small>nella Catena, salendo</small></button>
         <button class="scelta" id="sceltaSotto" disabled type="button">⬇ PAROLA SOTTO<small>nella Catena, scendendo</small></button>
@@ -700,7 +700,7 @@
     $("phoneBuzz").classList.add("hidden");
     $("phoneMenu").classList.remove("hidden");
     $("phoneLeave").classList.toggle("hidden", !!fromQr);
-    buzzSay('<span class="wait">⏳ Mi collego allo schermo del gioco… codice ' + showCode(code) + "</span>");
+    buzzSay('<span class="bad">🔴</span>');
     feedback("Quando hai capito la parola, premi!", "");
     show("phone");
     phone.client = mqttMiniClient({
@@ -710,10 +710,10 @@
         phone.connected = connected;
         if (connected) {
           phone.client.publish(topic(code, "hello"), "hello");
-          buzzSay('<span class="ok">🟢 Collegato allo schermo del gioco · codice ' + showCode(code) + "</span>");
+          buzzSay('<span class="ok">🟢</span>');
           requestWakeLock();
         } else {
-          buzzSay('<span class="bad">⚠️ Collegamento caduto: riprovo da solo… controlla internet sul telefono.</span>');
+          buzzSay('<span class="bad">🔴</span>');
         }
       },
       onMessage: function (topicName, payload) {
