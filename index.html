@@ -822,6 +822,7 @@
     COMANDI.forEach(function (c) {
       var b = comandoBtns[c[0]];
       b.disabled = true; b.className = "comando" + (c[0] === "menu" ? " menu-back" : ""); b.textContent = c[1];
+      b.style.display = "none"; /* solo i pulsanti che servono in questo gioco, funzionanti */
     });
   }
   function comandiAck(what) {
@@ -845,7 +846,7 @@
       var b = comandoBtns[id];
       if (!b) return;
       try { label = decodeURIComponent(label); } catch (e) {}
-      b.disabled = false; b.className = "comando on";
+      b.disabled = false; b.className = "comando on" + (id === "menu" ? " menu-back" : ""); b.style.display = "";
       if (label) b.textContent = label;
     });
   }
