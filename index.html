@@ -822,6 +822,14 @@
     comandiSpenti();
     var body = what.slice("comandi:".length);
     if (!body) return;
+    /* L'ordine dell'elenco è l'ordine di vicinanza: i comandi del
+       gioco in corso salgono subito sotto il pulsantone. */
+    var grid = $("comandoGrid"), visti = {};
+    body.split(";").forEach(function (part) {
+      var id0 = part.slice(0, part.indexOf("="));
+      if (comandoBtns[id0]) { grid.appendChild(comandoBtns[id0]); visti[id0] = true; }
+    });
+    COMANDI.forEach(function (c) { if (!visti[c[0]]) grid.appendChild(comandoBtns[c[0]]); });
     body.split(";").forEach(function (part) {
       var eq = part.indexOf("=");
       if (eq < 0) return;
