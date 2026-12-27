@@ -858,6 +858,7 @@
     COMANDI.forEach(function (c) {
       var b = comandoBtns[c[0]];
       b.disabled = true; b.className = "comando" + (c[0] === "menu" ? " menu-back" : ""); b.textContent = c[1];
+      if (c[0] !== "riascolta") { b.style.background = ""; b.style.color = ""; b.style.borderColor = ""; }
       b.style.display = "none"; /* solo i pulsanti che servono in questo gioco, funzionanti */
     });
   }
@@ -870,7 +871,9 @@
     /* L'ordine dell'elenco è l'ordine di vicinanza: i comandi del
        gioco in corso salgono subito sotto il pulsantone. */
     var grid = $("comandoGrid"), visti = {};
-    body.split(";").forEach(function (part) {
+    var parti = body.split(";");
+    parti.sort(function (a, b) { var ia = a.slice(0, a.indexOf("=")) === "microfono" ? 0 : 1, ib = b.slice(0, b.indexOf("=")) === "microfono" ? 0 : 1; return ia - ib; });
+    parti.forEach(function (part) {
       var id0 = part.slice(0, part.indexOf("="));
       if (comandoBtns[id0] && id0 !== "menu" && id0 !== "riascolta") { grid.appendChild(comandoBtns[id0]); visti[id0] = true; }
     });
@@ -883,6 +886,8 @@
       if (!b) return;
       try { label = decodeURIComponent(label); } catch (e) {}
       b.disabled = false; b.className = "comando on" + (id === "menu" ? " menu-back" : ""); b.style.display = "";
+      if (id === "microfono") { b.style.background = "linear-gradient(180deg,#ffb03a,#f07800)"; b.style.color = "#fff"; b.style.borderColor = "#ffe0b3"; }
+      else if (id !== "riascolta") { b.style.background = ""; b.style.color = ""; b.style.borderColor = ""; }
       if (label) b.textContent = label;
     });
     var cp = $("compraPopup");
