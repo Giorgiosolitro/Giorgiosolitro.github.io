@@ -276,6 +276,14 @@
   </div>
 </div>
 </main>
+<div id="esitoPopup" class="hidden" style="position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:18px">
+  <div style="text-align:center;color:#fff">
+    <div id="esitoIcona" style="font-size:110px;line-height:1">👍</div>
+    <div id="esitoTesto" style="font-weight:900;font-size:52px;line-height:1.1;margin:14px 0">Hai vinto!</div>
+    <div id="esitoMontepremi" style="font-weight:800;font-size:24px;color:#ffe9a8"></div>
+    <button id="esitoChiudi" type="button" style="margin-top:26px;min-height:60px;padding:12px 34px;border:3px solid #fff;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font-weight:900;font-size:20px">OK</button>
+  </div>
+</div>
 
 <div class="popup hidden" id="popup" role="alertdialog" aria-live="assertive">
   <div class="card">
@@ -750,6 +758,7 @@
           return;
         }
         if (what === "menu") {
+          $("esitoPopup").style.display = "none";
           $("phoneBuzz").classList.add("hidden");
           if (!consensoDato) { dopoConsenso = "menu"; $("phoneMenu").classList.add("hidden"); $("phoneConsenso").classList.remove("hidden"); }
           else { $("phoneConsenso").classList.add("hidden"); $("phoneMenu").classList.remove("hidden"); }
@@ -764,6 +773,17 @@
           return;
         }
         if (what === "terzo-offerta-off") { var cp2 = $("compraPopup"); cp2.classList.add("hidden"); cp2.style.display = "none"; return; }
+        if (what.indexOf("esito:") === 0) {
+          var ep = what.split(":"), vinto = ep[1] === "vinto", pari = ep[1] === "pari";
+          var ov = $("esitoPopup");
+          ov.style.background = pari ? "linear-gradient(180deg,#8a6d00,#5c4800)" : vinto ? "linear-gradient(180deg,#00c853,#007a33)" : "linear-gradient(180deg,#e53935,#8e1414)";
+          $("esitoIcona").textContent = pari ? "🤝" : vinto ? "👍" : "👎";
+          $("esitoTesto").textContent = pari ? "Pari merito!" : vinto ? "Hai vinto!" : "Hai perso!";
+          $("esitoMontepremi").textContent = ep[2] ? Number(ep[2]).toLocaleString("it-IT") + " euro" : "";
+          ov.classList.remove("hidden"); ov.style.display = "flex";
+          return;
+        }
+        if (what === "esito-off") { var ov2 = $("esitoPopup"); ov2.classList.add("hidden"); ov2.style.display = "none"; return; }
         if (what === "musica:on" || what === "musica:off") {
           /* Stato della musichetta detto dal tablet a TUTTI i
              telecomandi insieme: l'icona ON/OFF è sempre
@@ -937,6 +957,7 @@
     if (mb) { mb.style.filter = on ? "" : "grayscale(1) opacity(.65)"; mb.setAttribute("aria-pressed", on ? "true" : "false"); }
   }
   (function(){ var mb=$("musicaBtn"); if(mb) mb.addEventListener("click",function(){ if(!phone.client||!phone.connected){ pressComando("musica"); return; } setMusicaIcon(!musicaOn); pressComando("musica"); }); })();
+  (function(){ var ec=$("esitoChiudi"); if(ec) ec.addEventListener("click",function(){ $("esitoPopup").style.display="none"; }); })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
   function pressComando(id) {
     ensureAudio();
