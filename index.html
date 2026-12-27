@@ -134,6 +134,7 @@
   }
   .menugiochi .gioco:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a1430; }
   .menugiochi .gioco.completo { background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #201600; border-color: #fff; }
+  .comando.menu-back { border-radius: 999px; padding: 10px 18px; min-height: 48px; background: rgba(0,0,0,.35); }
   .comandigrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(94vw, 460px); }
   .comando {
     font: inherit; font-size: clamp(15px, 4.2vw, 18px); font-weight: 800; color: #fff;
@@ -240,6 +241,7 @@
     </div>
 
     <div class="buzzzone hidden" id="phoneBuzz">
+      <div id="menuSlot" style="align-self:flex-start"></div>
       <p class="status" id="buzzStatus"><span class="wait">⏳ Mi collego allo schermo del gioco…</span></p>
       <div class="sceltarow">
         <button class="scelta" id="sceltaSopra" disabled type="button">⬆ PAROLA SOPRA<small>nella Catena, salendo</small></button>
@@ -806,14 +808,20 @@
       b.type = "button"; b.className = "comando"; b.disabled = true;
       b.textContent = c[1]; b.setAttribute("data-comando", c[0]);
       b.addEventListener("click", function () { pressComando(c[0]); });
-      grid.appendChild(b);
+      if (c[0] === "menu") {
+        b.className = "comando menu-back";
+        b.textContent = "← Menù e squadre";
+        $("menuSlot").appendChild(b);
+      } else {
+        grid.appendChild(b);
+      }
       comandoBtns[c[0]] = b;
     });
   })();
   function comandiSpenti() {
     COMANDI.forEach(function (c) {
       var b = comandoBtns[c[0]];
-      b.disabled = true; b.className = "comando"; b.textContent = c[1];
+      b.disabled = true; b.className = "comando" + (c[0] === "menu" ? " menu-back" : ""); b.textContent = c[1];
     });
   }
   function comandiAck(what) {
@@ -827,9 +835,9 @@
     var grid = $("comandoGrid"), visti = {};
     body.split(";").forEach(function (part) {
       var id0 = part.slice(0, part.indexOf("="));
-      if (comandoBtns[id0]) { grid.appendChild(comandoBtns[id0]); visti[id0] = true; }
+      if (comandoBtns[id0] && id0 !== "menu") { grid.appendChild(comandoBtns[id0]); visti[id0] = true; }
     });
-    COMANDI.forEach(function (c) { if (!visti[c[0]]) grid.appendChild(comandoBtns[c[0]]); });
+    COMANDI.forEach(function (c) { if (!visti[c[0]] && c[0] !== "menu") grid.appendChild(comandoBtns[c[0]]); });
     body.split(";").forEach(function (part) {
       var eq = part.indexOf("=");
       if (eq < 0) return;
