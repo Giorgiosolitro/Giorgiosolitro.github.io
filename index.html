@@ -688,6 +688,9 @@
     else if (turnoStato === "turno:prenota") { b.textContent = "PRENOTA"; }
     else if (turnoStato === "turno:tre-caselle") { b.classList.add("tocca-a-te"); b.textContent = "VIA CON LE TRE CASELLE!"; }
     else if (turnoStato === "turno:prima-canzone") { b.classList.add("tocca-a-te"); b.textContent = "VIA CON LA PRIMA CANZONE!"; }
+    else if (turnoStato === "turno:partita-2") { b.classList.add("tocca-a-te"); b.textContent = "PARTITA 2"; }
+    else if (turnoStato === "turno:partita-3") { b.classList.add("tocca-a-te"); b.textContent = "PARTITA 3"; }
+    else if (turnoStato === "turno:rigioca") { b.classList.add("tocca-a-te"); b.textContent = "RIGIOCA"; }
     else { b.textContent = "TOCCA A TE"; }
   }
   function resetButton() {
@@ -775,7 +778,7 @@
         }
         if (what === "terzo-offerta-off") { var cp2 = $("compraPopup"); cp2.classList.add("hidden"); cp2.style.display = "none"; return; }
         if (what.indexOf("esito:") === 0) {
-          var ep = what.split(":"), vinto = ep[1] === "vinto", pari = ep[1] === "pari";
+          var ep = what.split(":"), vinto = ep[1].indexOf("vinto") === 0, pari = ep[1] === "pari";
           var ov = $("esitoPopup");
           ov.style.background = pari ? "linear-gradient(180deg,#8a6d00,#5c4800)" : vinto ? "linear-gradient(180deg,#00c853,#007a33)" : "linear-gradient(180deg,#e53935,#8e1414)";
           $("esitoIcona").textContent = pari ? "🤝" : vinto ? "👍" : "👎";
