@@ -124,7 +124,7 @@
   body.squadra-blu .menugiochi .gioco.completo, body.squadra-rossa .menugiochi .gioco.completo { background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #201600; }
   .buzz.tocca-a-te { outline: 6px solid #ffd75e; outline-offset: 6px; animation: pulsabordo 1s ease-in-out infinite alternate; }
   @keyframes pulsabordo { from { outline-color: #ffd75e; } to { outline-color: #fff3c4; } }
-  .buzz.aspetta { filter: grayscale(.75) brightness(.55); }
+  .buzz.aspetta { filter: grayscale(1) brightness(.6); cursor: default; }
   .menugiochi { display: grid; gap: 12px; width: min(94vw, 460px); margin: 0 auto; }
   .menugiochi h2 { margin: 6px 0 2px; text-align: center; color: #ffd75e; font-size: clamp(24px, 6vw, 32px); }
   .menugiochi .gioco {
@@ -712,8 +712,9 @@
         if (what.indexOf("turno:") === 0) {
           var b = $("buzzBtn");
           b.classList.remove("tocca-a-te", "aspetta");
+          b.disabled = false;
           if (what === "turno:tu") { b.classList.add("tocca-a-te"); b.textContent = "TOCCA A TE"; }
-          else if (what === "turno:altro") { b.classList.add("aspetta"); b.textContent = "Aspetta…"; }
+          else if (what === "turno:altro") { b.classList.add("aspetta"); b.textContent = "Aspetta…"; b.disabled = true; }
           else if (what === "turno:parti") { b.classList.add("tocca-a-te"); b.textContent = "PARTI"; }
           else if (what === "turno:prenota") { b.textContent = "PRENOTA"; }
           else { b.textContent = "PRENOTA"; }
@@ -847,6 +848,7 @@
   }
 
   function pressBuzz() {
+    if ($("buzzBtn").disabled) return; /* fuori turno: grigio, muto, non funzionante */
     ensureAudio();
     var now = Date.now();
     if (now - phone.lastPressAt < 650) return; /* tocco e click insieme: uno solo */
