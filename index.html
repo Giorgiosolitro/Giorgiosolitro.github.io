@@ -260,6 +260,15 @@
       <button class="btn ghost" id="phoneLeave" type="button">← Cambia codice</button>
     </div>
   </section>
+<div id="compraPopup" class="hidden" style="position:fixed;inset:0;z-index:90;background:rgba(3,10,40,.82);display:flex;align-items:center;justify-content:center;padding:18px">
+  <div style="background:linear-gradient(180deg,#1550d8,#0a2f8f);border:3px solid #ffd75e;border-radius:28px;padding:28px 22px;width:100%;max-width:520px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)">
+    <div style="font-size:54px">🛒</div>
+    <div style="color:#fff;font-weight:900;font-size:34px;line-height:1.15;margin:10px 0">COMPRA IL TERZO<br>ELEMENTO</div>
+    <div id="compraTesto" style="color:#ffe9a8;font-weight:800;font-size:20px;line-height:1.35;margin:14px 0 22px"></div>
+    <button id="compraSi" type="button" style="width:100%;min-height:72px;border:0;border-radius:18px;background:linear-gradient(180deg,#3dff8e,#00c853);color:#063b1e;font-weight:900;font-size:20px;margin-bottom:12px">COMPRA</button>
+    <button id="compraNo" type="button" style="width:100%;min-height:60px;border:2px solid #7fb0ff;border-radius:18px;background:transparent;color:#fff;font-weight:800;font-size:18px">Non compro: perdo il montepremi</button>
+  </div>
+</div>
 </main>
 
 <div class="popup hidden" id="popup" role="alertdialog" aria-live="assertive">
@@ -866,7 +875,14 @@
       b.disabled = false; b.className = "comando on" + (id === "menu" ? " menu-back" : ""); b.style.display = "";
       if (label) b.textContent = label;
     });
+    var cp = $("compraPopup");
+    if (comandoBtns["compra"] && !comandoBtns["compra"].disabled) {
+      $("compraTesto").textContent = comandoBtns["compra"].textContent;
+      cp.classList.remove("hidden"); cp.style.display = "flex";
+    } else { cp.classList.add("hidden"); cp.style.display = "none"; }
   }
+  document.addEventListener("DOMContentLoaded", function(){});
+  (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
   function pressComando(id) {
     ensureAudio();
     beep(760);
