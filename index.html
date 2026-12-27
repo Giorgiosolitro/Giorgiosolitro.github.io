@@ -243,7 +243,7 @@
     <div class="buzzzone hidden" id="phoneBuzz">
       <div id="menuSlot" style="align-self:flex-start"></div>
       <p class="status" id="buzzStatus"><span class="wait">⏳ Mi collego allo schermo del gioco…</span></p>
-      <div class="sceltarow">
+      <div class="sceltarow hidden" id="sceltaRow">
         <button class="scelta" id="sceltaSopra" disabled type="button">⬆ PAROLA SOPRA<small>nella Catena, salendo</small></button>
         <button class="scelta" id="sceltaSotto" disabled type="button">⬇ PAROLA SOTTO<small>nella Catena, scendendo</small></button>
       </div>
@@ -733,17 +733,20 @@
           return;
         }
         if (what === "scelta-on") {
+          $("sceltaRow").classList.remove("hidden");
           $("sceltaSopra").disabled = false; $("sceltaSotto").disabled = false;
           $("sceltaSopra").className = "scelta live"; $("sceltaSotto").className = "scelta live";
           feedback("⬆⬇ Tocca a voi: scegliete parola sopra o parola sotto!", "#ffd75e");
           return;
         }
         if (what === "scelta-off") {
+          $("sceltaRow").classList.add("hidden");
           $("sceltaSopra").disabled = true; $("sceltaSotto").disabled = true;
           $("sceltaSopra").className = "scelta"; $("sceltaSotto").className = "scelta";
           return;
         }
         if (what === "scelta-sopra" || what === "scelta-sotto") {
+          $("sceltaRow").classList.remove("hidden");
           ensureAudio(); beep(990);
           $("sceltaSopra").disabled = false; $("sceltaSotto").disabled = false;
           $("sceltaSopra").className = "scelta live" + (what === "scelta-sopra" ? " on" : "");
