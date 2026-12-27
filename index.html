@@ -227,6 +227,12 @@
       </div>
     </div>
 
+    <div class="menugiochi hidden" id="phoneConsenso">
+      <h2>Prima di tutto</h2>
+      <button class="gioco completo" id="consensoBtn" type="button" style="min-height:120px;font-size:1.6rem">🎙️ Dai il consenso</button>
+      <p class="note">Una volta sola: poi c'è il menù dei giochi e non serve più.</p>
+    </div>
+
     <div class="menugiochi hidden" id="phoneMenu">
       <h2>Scegli il gioco</h2>
       <button class="gioco completo" type="button" data-gioco="completo">▶ Gioco completo</button>
@@ -628,6 +634,7 @@
   $("chooseHost").addEventListener("click", startHost);
 
   /* ================= TELEFONO COL PULSANTE ================= */
+  var consensoDato = false, dopoConsenso = "menu";
   var phone = { code: "", client: null, connected: false, lastPressAt: 0,
     ackTimer: null, resetTimer: null, wakeLock: null };
 
@@ -712,13 +719,15 @@
         if (String(topicName || "").split("/").pop() !== "ack") return;
         var what = String(payload || "");
         if (what.indexOf("gioco-in-corso:") === 0) {
+          if (!consensoDato) { dopoConsenso = "pulsante"; $("phoneMenu").classList.add("hidden"); $("phoneBuzz").classList.add("hidden"); $("phoneConsenso").classList.remove("hidden"); return; }
           mostraPulsante();
           feedback("🎲 Gioco già scelto: siete dentro in automatico!", "#ffd75e");
           return;
         }
         if (what === "menu") {
           $("phoneBuzz").classList.add("hidden");
-          $("phoneMenu").classList.remove("hidden");
+          if (!consensoDato) { dopoConsenso = "menu"; $("phoneMenu").classList.add("hidden"); $("phoneConsenso").classList.remove("hidden"); }
+          else { $("phoneConsenso").classList.add("hidden"); $("phoneMenu").classList.remove("hidden"); }
           return;
         }
         if (what.indexOf("turno:") === 0) { turnoStato = what; applicaTurno(); return; }
@@ -924,7 +933,15 @@
       feedback("🎲 Gioco scelto: si comincia!", "#ffd75e");
     });
   });
-  $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsante(); });
+    $("consensoBtn").addEventListener("click", function () {
+    ensureAudio(); beep(990);
+    consensoDato = true;
+    if (phone.client && phone.connected) phone.client.publish(topic(phone.code, "comando"), "comando:continua:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+    $("phoneConsenso").classList.add("hidden");
+    if (dopoConsenso === "pulsante") mostraPulsante();
+    else $("phoneMenu").classList.remove("hidden");
+  });
+$("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsante(); });
 
   function joinPhone() {
     ensureAudio();
