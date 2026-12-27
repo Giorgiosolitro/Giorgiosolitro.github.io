@@ -900,8 +900,8 @@
     if (phone.ackTimer) clearTimeout(phone.ackTimer);
     phone.ackTimer = setTimeout(function () {
       phone.ackTimer = null;
-      flashButton("hold", "Ripremi", "⚠️ Nessuna risposta dallo schermo: il gioco è aperto sul tablet? Poi ripremi il pulsante.", "#ff7b7b");
-    }, 3000);
+      flashButton("hold", "Ripremi", "", "");
+    }, 8000);
   }
   $("buzzBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); pressBuzz(); });
   $("buzzBtn").addEventListener("click", function () { pressBuzz(); });
