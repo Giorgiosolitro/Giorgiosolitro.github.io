@@ -123,6 +123,11 @@
   body.squadra-rossa .menugiochi .gioco { border-color: #f87171; background: linear-gradient(180deg, #991b1b, #5c0d0d); }
   body.squadra-blu .menugiochi .gioco.completo, body.squadra-rossa .menugiochi .gioco.completo { background: linear-gradient(180deg, #ffe08a, #ffc93c); color: #201600; }
   .buzz.tocca-a-te { outline: 6px solid #ffd75e; outline-offset: 6px; animation: pulsabordo 1s ease-in-out infinite alternate; }
+  /* Catena Musicale: dentro il pulsantone stesso c'è scritto
+     «RIAPRI IL MICROFONO» / «RICHIUDI IL MICROFONO» (Sir
+     Giorgio, 28/12/2026): niente tasto a parte sotto, la
+     scritta sta nel cerchio, più piccola e su più righe. */
+  .buzz.mic { font-size: clamp(24px, 7.2vw, 38px); line-height: 1.15; padding: 26px; }
   @keyframes pulsabordo { from { outline-color: #ffd75e; } to { outline-color: #fff3c4; } }
   .buzz.aspetta { filter: grayscale(1) brightness(.6); cursor: default; }
   .menugiochi { display: grid; gap: 12px; width: min(94vw, 460px); margin: 0 auto; }
@@ -300,7 +305,13 @@
      ogni ricollegamento.
      buzz: payload "buzz:<millisecondi base36><6 caratteri base36>",
      nonce unico per pressione; lo schermo scarta un nonce già visto.
-     ack: payload esatto "ok" (tempo fermo, 3 secondi per rispondere),
+     ack: "turno:mic-riapri" / "turno:mic-richiudi" (Catena
+     Musicale: dentro il pulsantone c'è scritto «RIAPRI IL
+     MICROFONO» / «RICHIUDI IL MICROFONO» e premendolo il
+     microfono si apre/richiude, niente tasto a parte),
+     "musica:on" / "musica:off" (stato della musichetta a tutti
+     i telecomandi insieme: icone ON/OFF sincronizzate),
+     payload esatto "ok" (tempo fermo, 3 secondi per rispondere),
      "resume" (tempo ripartito), "test" (prova riuscita),
      "wait" (non è il momento). Se entro ~3 secondi non arriva
      nessun ack, il telefono avvisa che lo schermo non ha risposto. */
@@ -659,9 +670,11 @@
   var turnoStato = "";
   function applicaTurno() {
     var b = $("buzzBtn");
-    b.classList.remove("tocca-a-te", "aspetta", "done", "hold", "pressed");
+    b.classList.remove("tocca-a-te", "aspetta", "done", "hold", "pressed", "mic");
     b.disabled = false;
-    if (turnoStato === "turno:tu") { b.classList.add("tocca-a-te"); b.textContent = "TOCCA A TE"; }
+    if (turnoStato === "turno:mic-riapri") { b.classList.add("tocca-a-te", "mic"); b.textContent = "🎙️ RIAPRI IL MICROFONO"; }
+    else if (turnoStato === "turno:mic-richiudi") { b.classList.add("tocca-a-te", "mic"); b.textContent = "🔴 RICHIUDI IL MICROFONO"; }
+    else if (turnoStato === "turno:tu") { b.classList.add("tocca-a-te"); b.textContent = "TOCCA A TE"; }
     else if (turnoStato === "turno:altro") { b.classList.add("aspetta"); b.textContent = "Aspetta…"; b.disabled = true; }
     else if (turnoStato === "turno:parti") { b.classList.add("tocca-a-te"); b.textContent = "PARTI"; }
     else if (turnoStato === "turno:prenota") { b.textContent = "PRENOTA"; }
@@ -751,6 +764,14 @@
           return;
         }
         if (what === "terzo-offerta-off") { var cp2 = $("compraPopup"); cp2.classList.add("hidden"); cp2.style.display = "none"; return; }
+        if (what === "musica:on" || what === "musica:off") {
+          /* Stato della musichetta detto dal tablet a TUTTI i
+             telecomandi insieme: l'icona ON/OFF è sempre
+             sincronizzata — OFF su un telecomando, OFF anche
+             sull'altro (Sir Giorgio, 28/12/2026). */
+          setMusicaIcon(what === "musica:on");
+          return;
+        }
         if (what.indexOf("comandi:") === 0) { comandiAck(what); return; }
         if (what.indexOf("comando-ok:") === 0) {
           ensureAudio(); beep(990);
@@ -790,7 +811,17 @@
           return;
         }
         if (phone.ackTimer) { clearTimeout(phone.ackTimer); phone.ackTimer = null; }
-        if (what === "ok") {
+        if (what === "ok" && (turnoStato === "turno:mic-riapri" || turnoStato === "turno:mic-richiudi")) {
+          /* Catena Musicale: il pulsantone ha aperto (o
+             richiuduto) il microfono; la dicitura nuova dentro
+             il cerchio arriva subito dopo col turno. */
+          ensureAudio(); beep(1174);
+          if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
+          if (turnoStato === "turno:mic-riapri")
+            flashButton("done", "🎙️ Microfono aperto!", "✅ Microfono aperto col pulsantone: rispondi a voce!", "#4be38a");
+          else
+            flashButton("done", "🎙️ Microfono chiuso", "✅ Microfono richiuduto col pulsantone: premi di nuovo per riaprirlo.", "#4be38a");
+        } else if (what === "ok") {
           ensureAudio(); beep(1174);
           if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
           flashButton("done", "Tempo fermo!", "✅ Tempo fermo sullo schermo: rispondi a voce, 3 secondi!", "#4be38a");
