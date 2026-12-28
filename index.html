@@ -372,7 +372,7 @@
      manda solo la parola/frase riconosciuta e lo schermo
      interrompe subito la domanda e la giudica. Senza
      riconoscimento sul telefono: "comando:senza-mic:<nonce>"
-     e si risponde scritto (v=20 del QR),
+     e si risponde scritto (v=21 del QR),
      "musica:on" / "musica:off" (stato della musichetta a tutti
      i telecomandi insieme: icone ON/OFF sincronizzate),
      payload esatto "ok" (tempo fermo, 3 secondi per rispondere),
@@ -790,7 +790,19 @@
     phone.code = code;
     $("phoneJoin").classList.add("hidden");
     $("phoneBuzz").classList.add("hidden");
-    $("phoneMenu").classList.remove("hidden");
+    /* Consenso microfono SUBITO, prima di tutto il resto
+       (Sir Giorgio, 28/12/2026): inquadrando il QR la prima
+       schermata è il consenso, senza aspettare l'ack dello
+       schermo e senza dover ricaricare. Menù e pulsantone
+       compaiono solo dopo il consenso. */
+    if (!consensoDato) {
+      dopoConsenso = "menu";
+      $("phoneMenu").classList.add("hidden");
+      $("phoneConsenso").classList.remove("hidden");
+    } else {
+      $("phoneConsenso").classList.add("hidden");
+      $("phoneMenu").classList.remove("hidden");
+    }
     $("phoneLeave").classList.toggle("hidden", !!fromQr);
     buzzSay('<span class="bad">🔴</span>');
     feedback("Quando hai capito la parola, premi!", "");
@@ -1077,7 +1089,7 @@
   })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
 
-  /* ===== Microfono di QUESTO telefono (v=20) =====
+  /* ===== Microfono di QUESTO telefono (v=21) =====
      In famiglia si risponde dal telefono proprio, vicino alla
      bocca: il pulsantone gigante apre il riconoscimento vocale
      locale; finita la frase, il telefono manda allo schermo
@@ -1089,9 +1101,10 @@
      volte. Senza riconoscimento: ripiego scritto senza-mic. */
   var PhoneSR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micRec = null, micOn = false, micWanted = false, micSent = false;
-  var micLastText = "", micRestarts = 0, micManualStop = false;
+  var micLastText = "", micRestarts = 0, micManualStop = false, micPriming = false;
   function publishDetto(testo) {
     testo = String(testo || "").trim();
+    if (micPriming) return false; /* prova consenso: non è una risposta */
     if (!testo || micSent) return false;
     if (!phone.client || !phone.connected) {
       feedback("⚠️ Ho sentito «" + testo + "» ma non sono collegato allo schermo.", "#ffd75e");
@@ -1113,6 +1126,7 @@
   }
   function startPhoneMic() {
     if (!PhoneSR) {
+      if (micPriming) return false;
       feedback("🎙️ Su questo telefono il riconoscimento vocale non c'è: rispondi scritto.", "#ffd75e");
       if (phone.client && phone.connected)
         phone.client.publish(topic(phone.code, "comando"),
@@ -1126,6 +1140,7 @@
         micRec.lang = "it-IT"; micRec.interimResults = true; micRec.continuous = false;
         try { micRec.maxAlternatives = 1; } catch (e) {}
         micRec.onresult = function (ev) {
+          if (micPriming) return; /* «Pronti? Via!» non è una risposta */
           var fin = "", inter = "", i;
           for (i = ev.resultIndex; i < ev.results.length; i++) {
             if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
@@ -1144,6 +1159,7 @@
           micOn = false;
           if (err === "not-allowed" || err === "service-not-allowed") {
             micWanted = false;
+            if (micPriming) return; /* consenso negato: resta il ripiego scritto dal pulsante */
             feedback("🎙️ Microfono non consentito su questo telefono: rispondi scritto.", "#ffd75e");
             if (phone.client && phone.connected)
               phone.client.publish(topic(phone.code, "comando"),
@@ -1156,7 +1172,7 @@
           micOn = false;
           if (micManualStop) { micManualStop = false; publishDetto(micLastText); return; }
           /* Sessione sorda (capita su iPhone): riavvia, due volte al massimo. */
-          if (micWanted && !micSent && micRestarts < 2) {
+          if (!micPriming && micWanted && !micSent && micRestarts < 2) {
             micRestarts++;
             setTimeout(function () {
               if (!micWanted || micSent) return;
@@ -1166,7 +1182,7 @@
         };
       }
       if (!micOn) { micRec.start(); micOn = true; }
-      feedback("🎙️ Microfono del telefono aperto: rispondi vicino alla bocca!", "#4be38a");
+      if (!micPriming) feedback("🎙️ Microfono del telefono aperto: rispondi vicino alla bocca!", "#4be38a");
       return true;
     } catch (e) {
       micOn = false; micWanted = false;
@@ -1184,10 +1200,17 @@
         u.lang = "it-IT"; speechSynthesis.speak(u);
       }
     } catch (e) {}
+    /* Avvio dentro il tocco del consenso: il popup di sistema
+       iOS compare subito, una volta sola, e non durante il
+       gioco (prima partiva dopo 900ms, fuori dal gesto, e
+       poteva ricomparire a ogni risposta). */
+    micPriming = true;
+    var partito = startPhoneMic();
+    setTimeout(function () { beep(1320); }, 900);
     setTimeout(function () {
-      beep(1320);
-      if (startPhoneMic()) setTimeout(function () { stopPhoneMic(false); }, 1200);
-    }, 900);
+      stopPhoneMic(false);
+      micPriming = false;
+    }, partito ? 1800 : 0);
   }
 
   function pressComando(id) {
