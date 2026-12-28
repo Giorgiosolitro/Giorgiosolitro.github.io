@@ -1142,7 +1142,7 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     startPhone(qrCode, true);
   }
 
-  /* ===== GIRA LA RUOTA: ?ruota=CODICE&giocatore=N&v=3 =====
+  /* ===== GIRA LA RUOTA: ?ruota=CODICE&giocatore=N&v=4 =====
      Telecomando già collegato, senza schermata di scelta, come
      Intesa. Topic ruota-classica/v1/<codice>/hello|comando|ack.
      Telefono->schermo: "hello", "ping" ogni 8s, e
@@ -1154,7 +1154,9 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     var rGiocM = String(window.location.search || "").match(/[?&]giocatore=([123])/);
     var rYou = rGiocM ? (parseInt(rGiocM[1], 10) - 1) : 0;
     var rState = null, rClient = null, rConnected = false, rConsenso = false;
+    var rSenzaMic = false, rAutoMicDoneKey = "";
     var rPopupSeq = null, rMicOn = false, rRec = null, rPing = null;
+    var rInterim = "", rParsed = false;
     var rColors = ["#2563eb", "#dc2626", "#16a34a"];
     document.title = "Telecomando Gira la Ruota";
     document.body.style.background = "radial-gradient(120% 90% at 50% 0%, " + rColors[rYou] + " 0%, #0a1430 70%)";
@@ -1164,6 +1166,10 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     $("ruota").classList.remove("hidden");
     $("sub").innerHTML = "";
     $("rTitolo").textContent = "🎡 GIRA LA RUOTA · Giocatore " + (rYou + 1);
+    /* Interfaccia e pulsante subito in vista, consenso sotto:
+       inquadrando il QR si vede il telecomando, non solo che
+       è collegato (Sir Giorgio, 28/12/2026). */
+    $("ruota").querySelector(".buzzzone").appendChild($("rConsenso"));
 
     function rTopic(suffix) { return "ruota-classica/v1/" + rCode.toLowerCase() + "/" + suffix; }
     function rSay(html) { $("rStatus").innerHTML = html; }
@@ -1182,9 +1188,37 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     /* --- microfono locale: consenso una volta, poi Riapri/Richiudi --- */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var LETTERE = { a:"A",bi:"B",ci:"C",di:"D",e:"E",effe:"F",gi:"G",acca:"H",i:"I",elle:"L",emme:"M",enne:"N",o:"O",pi:"P",cu:"Q",erre:"R",esse:"S",ti:"T",u:"U",vu:"V",zeta:"Z" };
-    function rParseVoice(text) {
+    function rNormPhrase(s) {
+      return String(s || "").toUpperCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function rTempoSolveMine() {
+      return !!(rState && rState.kind === "tempo"
+        && rState.phase === "fast-solve" && rState.buzzed === rYou);
+    }
+    function rParseVoice(text, alts) {
       var t = String(text || "").toLowerCase().trim();
       var st = rState || {}, phase = String(st.phase || "");
+      /* Ruota del Tempo (Sir Giorgio, 28/12/2026): alla
+         prenotazione il microfono si è aperto da solo e,
+         finito di parlare, la risposta è confermata da
+         sola, senza premere Conferma. Tra le alternative
+         sentite, se una è proprio la frase, vale quella. */
+      if (rTempoSolveMine()) {
+        var heard = String(text || "").trim(), i;
+        if (alts) for (i = 0; i < alts.length; i++) {
+          if (st.phrase && rNormPhrase(alts[i]) === rNormPhrase(st.phrase)) {
+            heard = String(alts[i]).trim();
+            break;
+          }
+        }
+        if (!heard) return;
+        $("rSoluzione").value = heard.toUpperCase();
+        if (rSend("soluzione", heard))
+          rFeedback("✅ Risposta confermata: «" + heard.toUpperCase() + "»", "#4be38a");
+        return;
+      }
       if (phase.indexOf("solve") >= 0 || !$("rSoluzioneBox").classList.contains("hidden")) {
         $("rSoluzione").value = String(text || "").toUpperCase().trim();
         rFeedback("✍️ Soluzione scritta: premi Conferma.", "#ffd75e");
@@ -1209,21 +1243,44 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     }
     function rMicStart() {
       if (!SR) { rFeedback("🎙️ Qui il riconoscimento vocale non c'è: usa le lettere e la tastiera.", "#ffd75e"); return; }
+      if (rMicOn) return;
       try {
         if (!rRec) {
           rRec = new SR();
           rRec.lang = "it-IT"; rRec.interimResults = true; rRec.continuous = false;
+          rRec.maxAlternatives = 5;
           rRec.onresult = function (ev) {
-            var fin = "", i;
-            for (i = ev.resultIndex; i < ev.results.length; i++)
-              if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
-            if (fin.trim()) rParseVoice(fin);
+            var i, j;
+            for (i = ev.resultIndex; i < ev.results.length; i++) {
+              var res = ev.results[i], alts = [];
+              for (j = 0; j < res.length; j++) alts.push(res[j].transcript);
+              if (res.isFinal) {
+                if (alts[0] && alts[0].trim() && !rParsed) {
+                  rParsed = true;
+                  rParseVoice(alts[0], alts);
+                }
+              } else if (alts[0] && alts[0].trim()) {
+                rInterim = alts[0].trim();
+              }
+            }
           };
-          rRec.onend = function () { rMicOn = false; rRenderMic(); };
+          rRec.onend = function () {
+            rMicOn = false; rRenderMic();
+            /* Sessione chiusa a frase già detta, senza
+               risultato finale: nella Ruota del Tempo vale
+               lo stesso e si conferma da sola. */
+            if (!rParsed && rInterim && rTempoSolveMine()) {
+              rParsed = true;
+              rParseVoice(rInterim, [rInterim]);
+            }
+          };
           rRec.onerror = function () { rMicOn = false; rRenderMic(); };
         }
+        rInterim = ""; rParsed = false;
         rRec.start(); rMicOn = true; rRenderMic();
-        rFeedback("🎙️ Microfono aperto: parla ora.", "#4be38a");
+        rFeedback(rTempoSolveMine()
+          ? "🎙️ Microfono aperto: dì la soluzione, finito di parlare è confermata da sola."
+          : "🎙️ Microfono aperto: parla ora.", "#4be38a");
       } catch (e) { rMicOn = false; rRenderMic(); }
     }
     function rRenderMic() {
@@ -1237,9 +1294,13 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
       else rMicStart();
     });
     $("rConsensoBtn").addEventListener("click", function () {
-      ensureAudio(); beep(990); rConsenso = true;
+      ensureAudio(); beep(990); rConsenso = true; rSenzaMic = false;
       $("rConsenso").classList.add("hidden");
       $("rMain").classList.remove("hidden");
+      /* Già prenotato nella Ruota del Tempo: niente priming,
+         il microfono si apre subito per la risposta e si
+         conferma da sola a fine frase. */
+      if (rTempoSolveMine()) { rRender(); return; }
       /* Priming iPhone come in Intesa: «Pronti? Via!» col bing. */
       try {
         if (window.speechSynthesis) {
@@ -1247,11 +1308,19 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
           u.lang = "it-IT"; speechSynthesis.speak(u);
         }
       } catch (e) {}
-      setTimeout(function () { beep(1320); rMicStart(); setTimeout(function(){ if (rMicOn && rRec) { try { rRec.stop(); } catch(e){} } }, 1200); }, 900);
+      setTimeout(function () {
+        if (rTempoSolveMine()) { rRender(); return; }
+        beep(1320); rMicStart();
+        setTimeout(function(){
+          /* Prenotato nel frattempo: questo microfono è
+             quello della risposta, non si richiude. */
+          if (!rTempoSolveMine() && rMicOn && rRec) { try { rRec.stop(); } catch(e){} }
+        }, 1200);
+      }, 900);
       rRender();
     });
     $("rSenzaMicBtn").addEventListener("click", function () {
-      ensureAudio(); rConsenso = true;
+      ensureAudio(); rConsenso = true; rSenzaMic = true;
       $("rConsenso").classList.add("hidden");
       $("rMain").classList.remove("hidden");
       rRender();
@@ -1325,6 +1394,12 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
         if (st.lockedOut && st.lockedOut[you]) aspetta("Fuori per questa frase");
         else { big.textContent = "PRENOTA"; rBigAction = { a: "prenota" }; }
       }
+      else if (phase === "fast-solve") {
+        if (st.buzzed === you) { big.textContent = "🎙️ Dì la soluzione"; big.classList.add("tocca-a-te", "mic"); rBigAction = null;
+          big.disabled = false;
+          big.onclick = function () { if (!rMicOn) rMicStart(); };
+        } else aspetta("Si è prenotato " + ((st.names || [])[st.buzzed] || "un altro"));
+      }
       else if (phase === "spin" || phase === "choice") {
         if (myTurn) { big.textContent = "🎡 GIRA"; big.classList.add("tocca-a-te"); rBigAction = { a: "gira" }; }
         else aspetta();
@@ -1340,7 +1415,7 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
       }
       else if (myTurn) { big.textContent = "TOCCA A TE"; big.classList.add("tocca-a-te"); }
       else aspetta();
-      if (phase !== "consonant" && phase !== "vowel" && phase.indexOf("letter") < 0) big.onclick = null;
+      if (phase !== "consonant" && phase !== "vowel" && phase !== "fast-solve" && phase.indexOf("letter") < 0) big.onclick = null;
       /* comandi che servono ora */
       if (myTurn && (phase === "choice") && Number(banks[you] || 0) >= 500)
         grid.appendChild(rBtn("🛒 Compra una vocale · 500 €", "compra-vocale", "", "linear-gradient(180deg,#2ee6a8,#00a86b)"));
@@ -1400,6 +1475,22 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
         setTimeout(function () { ov.style.display = "none"; }, p.kind === "esito" ? 3500 : 2000);
       }
       if (typeof st.soundOn === "boolean") setMusicaIcon(st.soundOn);
+      /* Ruota del Tempo (Sir Giorgio, 28/12/2026): prenota e
+         il microfono si apre direttamente, senza doppio
+         passaggio «prenota e poi apri il microfono». Una
+         volta sola per prenotazione; finito di parlare la
+         risposta è confermata da sola (vedi rParseVoice).
+         Solo chi ha scelto le risposte scritte non se lo
+         vede aprire da solo. */
+      if (phase !== "fast-solve") rAutoMicDoneKey = "";
+      else if (rTempoSolveMine() && !rSenzaMic && !rMicOn) {
+        var autoKey = [st.kind, st.stageIndex, st.fastSub,
+          st.phrase || "", st.buzzed].join("|");
+        if (autoKey !== rAutoMicDoneKey) {
+          rAutoMicDoneKey = autoKey;
+          rMicStart();
+        }
+      }
     }
 
     /* musica sincronizzata: stesso tasto tondo in alto a sinistra */
