@@ -183,8 +183,15 @@
   #ruotaBoard .tile { display: inline-flex; align-items: center; justify-content: center;
     width: clamp(24px, 6.4vw, 36px); height: clamp(34px, 9vw, 48px); margin: 0 1.5px;
     background: linear-gradient(180deg, #ffffff, #c9d8ff); color: #10215c; border-radius: 6px;
-    font-weight: 900; font-size: clamp(17px, 4.6vw, 24px); vertical-align: middle; }
+    font-weight: 900; font-size: clamp(21px, 5.8vw, 30px); vertical-align: middle; }
   #ruotaBoard .tile.blank { background: linear-gradient(180deg, #2a448f, #16265c); }
+  /* Bianche e ferme come in TV: si gira solo la lettera che
+     si aggiunge (Sir Giorgio, 28/12/2026). */
+  #ruotaBoard .tile.just-open { animation: ruotaTileFlip .8s ease both; }
+  @keyframes ruotaTileFlip {
+    0% { transform: rotateY(90deg) scale(1.14); }
+    55% { transform: rotateY(0) scale(1.1); }
+    100% { transform: rotateY(0) scale(1); } }
   #ruotaBoard .tile.punct { background: none; color: #ffd75e; width: auto; }
   #ruotaScores { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 8px; }
   #ruotaScores span { background: rgba(255,255,255,.09); border: 2px solid #35509e; border-radius: 999px;
@@ -1266,10 +1273,11 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
         el.classList.add("hidden");
       }, pop.kind === "esito" ? 3500 : 2000);
     }
+    var ruotaPrevOpen = {};
     function ruotaBoard(s) {
       if (s.screen !== "game" || !s.phrase) return "";
-      var index = -1;
-      return s.phrase.split(" ").map(function (word) {
+      var index = -1, nowOpen = {};
+      var boardHtml = s.phrase.split(" ").map(function (word) {
         var tiles = word.split("").map(function (ch) {
           index++;
           var l = ch.toUpperCase()
@@ -1280,11 +1288,16 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
             return '<span class="tile punct">' + ruotaEsc(ch) + "</span>";
           var open = !!(s.used || {})[l]
             || (s.revealedPos || []).indexOf(index) >= 0;
-          return '<span class="tile' + (open ? "" : " blank") + '">'
+          var key = s.phrase + "|" + index;
+          if (open) nowOpen[key] = true;
+          return '<span class="tile' + (open
+              ? (ruotaPrevOpen[key] ? "" : " just-open") : " blank") + '">'
             + (open ? ruotaEsc(ch) : "") + "</span>";
         }).join("");
         return '<span class="word">' + tiles + "</span>";
       }).join(" ");
+      ruotaPrevOpen = nowOpen;
+      return boardHtml;
     }
     function ruotaRender() {
       var s = ruotaState;
