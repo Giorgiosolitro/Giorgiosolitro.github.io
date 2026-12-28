@@ -164,83 +164,6 @@
   .step p { margin: 0; color: #d7e0ff; font-size: 15.5px; line-height: 1.5; }
   .note { text-align: center; color: #93a5dd; font-size: 14.5px; line-height: 1.55; margin: 16px 4px 0; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) { .popup .card { animation: none; } .bar > div { transition: none; } }
-
-  /* ===== Telecomando Gira la Ruota (?ruota=CODICE&giocatore=N) =====
-     Inquadrando il QR della Ruota si apre subito questo
-     telecomando, già collegato: niente schermata di scelta,
-     come in Intesa a Catena (Sir Giorgio, 28/12/2026). */
-  #ruota { text-align: center; }
-  #ruota .r-top { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 8px; }
-  #ruotaDot { width: 16px; height: 16px; border-radius: 50%; background: #e53935; box-shadow: 0 0 10px #e53935; flex: none; }
-  #ruotaDot.on { background: #2fe08c; box-shadow: 0 0 12px #2fe08c; }
-  #ruotaName { font-size: clamp(24px, 6vw, 34px); font-weight: 900; letter-spacing: .02em; }
-  #ruotaMusic { border: 2px solid #ffd75e; background: rgba(255,255,255,.08); color: #fff;
-    border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 15px; cursor: pointer; }
-  #ruotaCat { display: inline-block; background: rgba(255,215,94,.16); border: 2px solid #ffd75e;
-    color: #ffe9a8; border-radius: 999px; padding: 6px 16px; font-weight: 800; margin: 4px 0 10px; }
-  #ruotaBoard { margin: 6px 0 10px; line-height: 1.9; }
-  #ruotaBoard .word { display: inline-block; margin: 0 6px; white-space: nowrap; }
-  #ruotaBoard .tile { display: inline-flex; align-items: center; justify-content: center;
-    width: clamp(24px, 6.4vw, 36px); height: clamp(34px, 9vw, 48px); margin: 0 1.5px;
-    background: linear-gradient(180deg, #ffffff, #c9d8ff); color: #10215c; border-radius: 6px;
-    font-weight: 900; font-size: clamp(21px, 5.8vw, 30px); vertical-align: middle; }
-  #ruotaBoard .tile.blank { background: linear-gradient(180deg, #2a448f, #16265c); }
-  /* Bianche e ferme come in TV: si gira solo la lettera che
-     si aggiunge (Sir Giorgio, 28/12/2026). */
-  #ruotaBoard .tile.just-open { animation: ruotaTileFlip .8s ease both; }
-  @keyframes ruotaTileFlip {
-    0% { transform: rotateY(90deg) scale(1.14); }
-    55% { transform: rotateY(0) scale(1.1); }
-    100% { transform: rotateY(0) scale(1); } }
-  #ruotaBoard .tile.punct { background: none; color: #ffd75e; width: auto; }
-  #ruotaScores { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 8px; }
-  #ruotaScores span { background: rgba(255,255,255,.09); border: 2px solid #35509e; border-radius: 999px;
-    padding: 6px 14px; font-weight: 800; }
-  #ruotaScores span.me { border-color: #ffd75e; color: #ffe9a8; }
-  #ruotaTimer { font-size: 44px; font-weight: 900; color: #ffd75e; line-height: 1.1; }
-  #ruotaTimer.low { color: #ff8a80; }
-  #ruotaMsg { font-size: clamp(18px, 4.8vw, 23px); font-weight: 700; line-height: 1.4; margin: 10px 4px 16px; }
-  #ruotaActions { display: grid; gap: 12px; }
-  #ruota .buzz-big { width: min(78vw, 340px); aspect-ratio: 1; border-radius: 50%; margin: 6px auto;
-    border: 5px solid rgba(255,255,255,.85); color: #fff; cursor: pointer; touch-action: manipulation;
-    font-family: inherit; font-size: clamp(34px, 9vw, 52px); font-weight: 900; line-height: 1.05;
-    text-transform: uppercase; padding: 18px; }
-  #ruota .buzz-big small { display: block; font-size: clamp(14px, 3.8vw, 18px); font-weight: 700;
-    text-transform: none; margin-top: 10px; line-height: 1.3; }
-  #ruota.c0 .buzz-big { background: radial-gradient(circle at 35% 30%, #9cc2ff, #2f7bff 48%, #123a8f);
-    box-shadow: 0 14px 0 #0d2a66, 0 28px 50px rgba(0,0,0,.55); }
-  #ruota.c1 .buzz-big { background: radial-gradient(circle at 35% 30%, #ffb3b3, #ff5a5a 48%, #8f1616);
-    box-shadow: 0 14px 0 #5c0d0d, 0 28px 50px rgba(0,0,0,.55); }
-  #ruota.c2 .buzz-big { background: radial-gradient(circle at 35% 30%, #a7f3c9, #2fd67c 48%, #0d7a44);
-    box-shadow: 0 14px 0 #084d2b, 0 28px 50px rgba(0,0,0,.55); }
-  #ruota .buzz-big:active:not(:disabled) { transform: translateY(10px); }
-  #ruota .buzz-big:disabled { background: radial-gradient(circle at 35% 30%, #8b93a7, #565e73 55%, #333947);
-    box-shadow: 0 14px 0 #22262f, 0 28px 50px rgba(0,0,0,.45); color: #d7dbe6; cursor: default; }
-  #ruota .act-btn { width: 100%; min-height: 68px; border-radius: 18px; border: 3px solid #7fb0ff;
-    background: linear-gradient(180deg, #1e40af, #122a66); color: #fff; font-family: inherit;
-    font-size: clamp(19px, 5vw, 24px); font-weight: 900; cursor: pointer; touch-action: manipulation; padding: 12px; }
-  #ruota .act-btn:disabled { opacity: .45; cursor: default; }
-  #ruota .act-btn.gold { background: linear-gradient(180deg, #ffe08a, #ffc93c); border-color: #fff2c4; color: #201600; }
-  #ruota .act-btn.green { background: linear-gradient(180deg, #3dff8e, #00a651); border-color: #c9ffe0; color: #063b1e; }
-  #ruota .act-btn.mic { background: linear-gradient(180deg, #ffb03a, #f07d00); border-color: #ffe2b8; color: #3a1e00; }
-  #ruota .act-btn.ghost { background: transparent; }
-  #ruota .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  #ruota .letter-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-  #ruota .letter-btn { min-height: 58px; border-radius: 14px; border: 3px solid #7fb0ff;
-    background: linear-gradient(180deg, #ffffff, #c9d8ff); color: #10215c; font-family: inherit;
-    font-size: 24px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
-  #ruota .letter-btn.vowel { background: linear-gradient(180deg, #ffe08a, #ffc93c); }
-  #ruota .letter-btn:disabled { opacity: .35; cursor: default; }
-  #ruota .solve-input { width: 100%; min-height: 68px; border-radius: 18px; border: 3px solid #ffd75e;
-    background: #0a1430; color: #fff; font-family: inherit; font-size: 24px; font-weight: 800;
-    text-align: center; text-transform: uppercase; padding: 12px; }
-  #ruotaPopup { position: fixed; inset: 0; z-index: 96; display: flex; align-items: center;
-    justify-content: center; padding: 18px; text-align: center; cursor: pointer; }
-  #ruotaPopup.vinto { background: linear-gradient(180deg, #2fe08c, #0d9b57); }
-  #ruotaPopup.perso { background: linear-gradient(180deg, #ff6b6b, #c81e1e); }
-  #ruotaPopup .thumb { font-size: 110px; line-height: 1; }
-  #ruotaPopup .verdict { font-size: clamp(44px, 12vw, 64px); font-weight: 900; color: #fff; margin: 12px 0; }
-  #ruotaPopup .detail { font-size: 24px; font-weight: 800; color: #fff8e1; }
 </style>
 </head>
 <body>
@@ -353,28 +276,47 @@
   </div>
 </div>
 
-  <!-- Telecomando Gira la Ruota: si apre col QR (?ruota=CODICE),
-       già collegato, senza schermata di scelta. -->
+  <!-- Gira la Ruota: telecomando ?ruota=CODICE&giocatore=N -->
   <section id="ruota" class="hidden">
-    <div class="r-top">
-      <span id="ruotaDot" role="img" aria-label="Non collegato"></span>
-      <span id="ruotaName">Giocatore</span>
-      <button type="button" id="ruotaMusic" aria-pressed="true">🔊 Musica ON</button>
+    <div class="buzzzone">
+      <p class="status" id="rStatus" style="font-size:16px;line-height:1;margin:0;position:fixed;top:14px;right:16px;z-index:50"><span class="bad">🔴</span></p>
+      <h2 id="rTitolo" style="margin:0;color:#ffd75e;text-align:center">🎡 GIRA LA RUOTA</h2>
+      <div class="menugiochi" id="rConsenso">
+        <h2>Prima di tutto</h2>
+        <button class="gioco completo" id="rConsensoBtn" type="button" style="min-height:120px;font-size:1.6rem">🎙️ Consenso microfono per rispondere a voce</button>
+        <button class="btn ghost" id="rSenzaMicBtn" type="button">⌨️ Senza microfono, risposte scritte</button>
+        <p class="note">Serve per chiamare la consonante e rispondere a voce. Una volta sola.</p>
+      </div>
+      <div id="rMain" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%">
+        <div class="menugiochi hidden" id="rMenu">
+          <h2>Scegli il gioco</h2>
+          <button class="gioco completo" type="button" data-modo="completo">▶ Gioco completo</button>
+          <button class="gioco" type="button" data-modo="tempo">1 · Ruota del Tempo</button>
+          <button class="gioco" type="button" data-modo="musicale">2 · Round Musicale</button>
+          <button class="gioco" type="button" data-modo="mistero">3 · Mistero</button>
+          <button class="gioco" type="button" data-modo="cruciruota">4 · Cruciruota</button>
+          <button class="gioco" type="button" data-modo="express">5 · Round Express</button>
+          <button class="gioco" type="button" data-modo="triplete">6 · Triplete</button>
+          <button class="gioco" type="button" data-modo="ultimo">7 · Ultimo Round</button>
+          <button class="gioco" type="button" data-modo="meraviglie">8 · Ruota delle Meraviglie</button>
+        </div>
+        <div id="rInfo" style="text-align:center;font-size:17px;line-height:1.5;color:#d7e0ff"></div>
+        <div id="rMessage" style="text-align:center;font-size:19px;font-weight:800;line-height:1.35"></div>
+        <button class="buzz aspetta" id="rBigBtn" type="button" disabled>Aspetta…</button>
+        <div class="buzzfeedback" id="rFeedback"></div>
+        <button class="comando on" id="rMicBtn" type="button" style="width:min(94vw,460px);min-height:64px;font-size:1.15rem;background:linear-gradient(180deg,#ffb03a,#f07800);color:#fff;border-color:#ffe0b3">🎙️ Riapri il microfono</button>
+        <div id="rSoluzioneBox" class="hidden" style="width:min(94vw,460px);text-align:center">
+          <input class="codeinput" id="rSoluzione" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Scrivi la soluzione" aria-label="Soluzione" style="width:100%;font-size:22px;letter-spacing:1px;text-transform:uppercase" />
+          <div class="row">
+            <button class="btn" id="rSoluzioneInvia" type="button">✅ Conferma</button>
+            <button class="btn ghost" id="rSoluzioneChiudi" type="button">← Chiudi</button>
+          </div>
+        </div>
+        <div class="comandigrid" id="rLettere" style="grid-template-columns:repeat(5,1fr)"></div>
+        <div class="comandigrid" id="rComandi"></div>
+      </div>
     </div>
-    <div><span id="ruotaCat" class="hidden"></span></div>
-    <div id="ruotaBoard"></div>
-    <div id="ruotaScores"></div>
-    <div id="ruotaTimer" class="hidden"></div>
-    <p id="ruotaMsg" aria-live="polite">Mi collego allo schermo del gioco…</p>
-    <div id="ruotaActions"></div>
   </section>
-<div id="ruotaPopup" class="hidden" role="alert">
-  <div>
-    <div class="thumb" id="ruotaPopupThumb">👍</div>
-    <div class="verdict" id="ruotaPopupTitle"></div>
-    <div class="detail" id="ruotaPopupDetail"></div>
-  </div>
-</div>
 </main>
 <div id="esitoPopup" class="hidden" style="position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:18px">
   <div style="text-align:center;color:#fff">
@@ -1073,7 +1015,7 @@
     if (s) { s.textContent = on ? "ON" : "OFF"; s.style.background = on ? "#00c853" : "#d32f2f"; }
     if (mb) { mb.style.filter = on ? "" : "grayscale(1) opacity(.65)"; mb.setAttribute("aria-pressed", on ? "true" : "false"); }
   }
-  (function(){ var mb=$("musicaBtn"); if(mb) mb.addEventListener("click",function(){ if(!phone.client||!phone.connected){ pressComando("musica"); return; } setMusicaIcon(!musicaOn); pressComando("musica"); }); })();
+  (function(){ var mb=$("musicaBtn"); if(mb) mb.addEventListener("click",function(){ if(/[?&]ruota=/.test(window.location.search)) return; if(!phone.client||!phone.connected){ pressComando("musica"); return; } setMusicaIcon(!musicaOn); pressComando("musica"); }); })();
   (function(){ var ec=$("esitoChiudi"); if(ec) ec.addEventListener("click",function(){ $("esitoPopup").style.display="none"; }); })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
   function pressComando(id) {
@@ -1187,497 +1129,6 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     phoneSay("");
   });
 
-
-  /* ===== TELECOMANDO GIRA LA RUOTA =====
-     Apertura col QR della Ruota: ?ruota=CODICE&giocatore=N&v=2
-     Si collega subito, senza la schermata di scelta, come in
-     Intesa a Catena (Sir Giorgio, 28/12/2026: «Non lo voglio
-     quest'altro passaggio»).
-     Protocollo allineato al gioco Gira la Ruota, topic col
-     codice in minuscolo:
-       ruota-classica/v1/<codice>/hello   telefono -> schermo
-       ruota-classica/v1/<codice>/comando telefono -> schermo
-       ruota-classica/v1/<codice>/ack     schermo -> telefono
-     hello/ping per dire «sono collegato»; comando con payload
-     «comando:<json {a,v,n}>»; lo schermo risponde «stato:<json>»
-     a ogni cambiamento e questo telecomando mostra solo i
-     pulsanti che servono in quel momento. */
-  var ruotaM = String(window.location.search || "")
-    .match(/[?&]ruota=([A-Za-z0-9-]{8,9})/);
-  if (ruotaM) {
-    var ruotaCode = normalizeCode(ruotaM[1]);
-    var giocatoreM = String(window.location.search || "")
-      .match(/[?&]giocatore=([123])/);
-    var ruotaYou = giocatoreM ? Number(giocatoreM[1]) - 1 : 0;
-    var ruotaState = null, ruotaClient = null, ruotaPhase = "";
-    var ruotaPopupSeq = 0, ruotaPopupTimer = null;
-    var RUOTA_CONSONANTI = "BCDFGHJKLMNPQRSTVWXYZ".split("");
-    var RUOTA_VOCALI = "AEIOU".split("");
-    var RUOTA_GIOCHI = [
-      ["completo", "▶ Si comincia! Gioco completo"],
-      ["tempo", "▶ Via con la Ruota del Tempo!"],
-      ["musicale", "▶ Via col Round Musicale!"],
-      ["mistero", "▶ Via col Mistero!"],
-      ["cruciruota", "▶ Via con la Cruciruota!"],
-      ["express", "▶ Via col Round Express!"],
-      ["triplete", "▶ Via col Triplete!"],
-      ["ultimo", "▶ Via con l'Ultimo Round!"],
-      ["meraviglie", "▶ Via con la Ruota delle Meraviglie!"]
-    ];
-    function ruotaTopic(suffix) {
-      return "ruota-classica/v1/" + ruotaCode.toLowerCase() + "/" + suffix;
-    }
-    function ruotaEsc(t) {
-      return String(t == null ? "" : t).replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-    function ruotaEuro(n) {
-      return "€ " + Number(n || 0).toLocaleString("it-IT");
-    }
-    function ruotaSend(action, value) {
-      ensureAudio();
-      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
-      if (!ruotaClient) return;
-      var nonce = Date.now().toString(36)
-        + Math.random().toString(36).slice(2, 8);
-      ruotaClient.publish(ruotaTopic("comando"),
-        "comando:" + encodeURIComponent(JSON.stringify(
-          { a: action, v: value || "", n: nonce })));
-    }
-    function ruotaPopup(s) {
-      var pop = s.popup;
-      if (!pop || !pop.seq || pop.seq === ruotaPopupSeq) return;
-      if (Date.now() - (pop.at || 0) > 4000) return;
-      ruotaPopupSeq = pop.seq;
-      var vinto, title, detail = pop.detail || "";
-      if (pop.kind === "esito") {
-        vinto = pop.winner === s.you;
-        title = vinto ? "Hai vinto!" : "Hai perso!";
-      } else {
-        vinto = !!pop.ok;
-        title = pop.title || "";
-        if (pop.word) detail = (detail ? detail + " " : "")
-          + "«" + pop.word + "»";
-      }
-      var el = $("ruotaPopup");
-      el.className = vinto ? "vinto" : "perso";
-      $("ruotaPopupThumb").textContent = vinto ? "👍" : "👎";
-      $("ruotaPopupTitle").textContent = title;
-      $("ruotaPopupDetail").textContent = detail;
-      if (navigator.vibrate) {
-        try { navigator.vibrate(vinto ? 60 : [60, 60, 60]); } catch (e) {}
-      }
-      if (ruotaPopupTimer) clearTimeout(ruotaPopupTimer);
-      ruotaPopupTimer = setTimeout(function () {
-        el.classList.add("hidden");
-      }, pop.kind === "esito" ? 3500 : 2000);
-    }
-    var ruotaPrevOpen = {};
-    function ruotaBoard(s) {
-      if (s.screen !== "game" || !s.phrase) return "";
-      var index = -1, nowOpen = {};
-      var boardHtml = s.phrase.split(" ").map(function (word) {
-        var tiles = word.split("").map(function (ch) {
-          index++;
-          var l = ch.toUpperCase()
-            .replace(/[ÀÁÂÃÄ]/g, "A").replace(/[ÈÉÊË]/g, "E")
-            .replace(/[ÌÍÎÏ]/g, "I").replace(/[ÒÓÔÕÖ]/g, "O")
-            .replace(/[ÙÚÛÜ]/g, "U");
-          if (!/[A-Z0-9]/.test(l))
-            return '<span class="tile punct">' + ruotaEsc(ch) + "</span>";
-          var open = !!(s.used || {})[l]
-            || (s.revealedPos || []).indexOf(index) >= 0;
-          var key = s.phrase + "|" + index;
-          if (open) nowOpen[key] = true;
-          return '<span class="tile' + (open
-              ? (ruotaPrevOpen[key] ? "" : " just-open") : " blank") + '">'
-            + (open ? ruotaEsc(ch) : "") + "</span>";
-        }).join("");
-        return '<span class="word">' + tiles + "</span>";
-      }).join(" ");
-      ruotaPrevOpen = nowOpen;
-      return boardHtml;
-    }
-    function ruotaRender() {
-      var s = ruotaState;
-      if (!s) return;
-      ruotaYou = s.you;
-      $("ruota").className = "c" + s.you;
-      $("ruotaName").textContent = (s.names && s.names[s.you])
-        || ("Giocatore " + (s.you + 1));
-      var musicOn = s.soundOn !== false;
-      var musicBtn = $("ruotaMusic");
-      musicBtn.textContent = musicOn ? "🔊 Musica ON" : "🔇 Musica OFF";
-      musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
-      ruotaPopup(s);
-      var cat = $("ruotaCat");
-      if (s.screen === "game" && s.cat) {
-        cat.textContent = s.kind === "musicale"
-          ? "🎵 Round Musicale · Indovina la canzone · " + s.cat
-          : s.stageName + " · " + s.cat;
-        cat.classList.remove("hidden");
-      } else cat.classList.add("hidden");
-      $("ruotaBoard").innerHTML = ruotaBoard(s);
-      $("ruotaScores").innerHTML = s.screen === "game"
-        ? (s.party === "famiglia" ? [0, 1, 2] : [0]).map(function (i) {
-            var amount = (s.kind === "meraviglie" || s.kind === "tempo"
-              || s.kind === "triplete") ? s.totals[i] : s.banks[i];
-            return '<span class="' + (i === s.you ? "me" : "") + '">'
-              + ruotaEsc(s.names[i]) + " · " + ruotaEuro(amount) + "</span>";
-          }).join("") : "";
-      var letterCount = s.phase === "consonant" || s.phase === "vowel";
-      var showTimer = s.screen === "game"
-        && (s.phase === "fast-solve" || letterCount);
-      var timerEl = $("ruotaTimer");
-      timerEl.classList.toggle("hidden", !showTimer);
-      if (showTimer) {
-        timerEl.textContent = (letterCount ? "Tempo " : "")
-          + Math.max(s.timeLeft || 0, 0) + "″";
-        timerEl.classList.toggle("low",
-          letterCount || (s.timeLeft || 0) <= 5);
-      }
-      var mine = s.turn === s.you;
-      function buzzBtn(label, small, action, disabled) {
-        return '<button type="button" class="buzz-big"'
-          + (action ? ' data-ruota-act="' + action + '"' : "")
-          + (disabled ? " disabled" : "") + ">" + label
-          + (small ? "<small>" + small + "</small>" : "") + "</button>";
-      }
-      function waitBtn(small) { return buzzBtn("Aspetta…", small, "", true); }
-      function bigBtn(cls, label, action, value, disabled) {
-        return '<button type="button" class="act-btn ' + cls
-          + '" data-ruota-act="' + action + '" data-ruota-val="'
-          + ruotaEsc(value || "") + '"' + (disabled ? " disabled" : "")
-          + ">" + label + "</button>";
-      }
-      function letters(list, vowel) {
-        return '<div class="letter-grid">' + list.map(function (l) {
-          var used = (s.used || {})[l];
-          return '<button type="button" class="letter-btn'
-            + (vowel ? " vowel" : "") + '" data-ruota-act="lettera"'
-            + ' data-ruota-val="' + l + '"' + (used ? " disabled" : "")
-            + ">" + l + "</button>";
-        }).join("") + "</div>";
-      }
-      function micBtn() {
-        return '<button type="button" class="act-btn mic" id="ruotaMicBtn">'
-          + "🎙️ Riapri il microfono</button>";
-      }
-      function solveBox(withBack) {
-        return '<input class="solve-input" id="ruotaSolveInput"'
-          + ' autocomplete="off" autocapitalize="characters"'
-          + ' autocorrect="off" spellcheck="false" enterkeyhint="send"'
-          + ' placeholder="⌨️ Scrivi la soluzione" aria-label="La soluzione">'
-          + '<div class="row2">' + micBtn()
-          + bigBtn("green", "Conferma", "soluzione-invia") + "</div>"
-          + (withBack
-            ? bigBtn("ghost", "Non ancora, torno indietro",
-                "chiudi-soluzione")
-            : "");
-      }
-      var html = "", msg = "";
-      if (s.screen === "sigla") {
-        msg = "Si ricomincia dall'inizio: guardate lo schermo del gioco!";
-        html = waitBtn("Non è il tuo turno");
-      } else if (s.screen === "home" && s.party !== "famiglia"
-          && !(s.soloQr && s.you === 0)) {
-        msg = "Sullo schermo si gioca <b>da solo</b>: niente telecomando. "
-          + "Per usare il cellulare come pulsante, sullo schermo va "
-          + "acceso «📱 Metti il QR» sotto «Da solo».";
-        html = waitBtn("Non è il tuo turno");
-      } else if (s.screen === "home") {
-        msg = "Sei collegato! Scegli tu il gioco: "
-          + "<b>parte subito sullo schermo</b>.";
-        html = RUOTA_GIOCHI.map(function (g, i) {
-          return bigBtn(i === 0 ? "gold" : "", g[1], "modo", g[0]);
-        }).join("");
-      } else if (s.phase === "manche-end" || s.phase === "fast-end"
-          || s.phase === "end") {
-        msg = s.message;
-        html = buzzBtn(s.phase === "end" ? "Rigioca" : "Avanti!",
-          s.phase === "end" ? "Premi qui e si ricomincia"
-            : "Premi qui e si va avanti, senza toccare lo schermo",
-          "avanti");
-        if (s.phase === "end")
-          html += bigBtn("ghost", "Menù dei giochi", "menu");
-      } else if (s.phase === "fast-ready") {
-        msg = s.message;
-        html = buzzBtn("Parti", "Premi qui: le lettere compaiono subito",
-          "via-veloce");
-      } else if (s.phase === "fast") {
-        msg = (s.lockedOut || [])[s.you]
-          ? "Sei fuori per questa frase: guarda gli altri!"
-          : "Le lettere compaiono… <b>prenotati</b> appena la sai!";
-        html = (s.lockedOut || [])[s.you]
-          ? waitBtn("Sei fuori per questa frase")
-          : s.voiceLock
-            ? waitBtn("🎧 Ascolta la domanda sullo schermo…")
-            : buzzBtn("Prenota",
-                "Chi preme per primo si prenota e risponde", "prenota");
-      } else if (s.phase === "fast-solve") {
-        if (s.buzzed === s.you) {
-          msg = "Prenotato tu: <b>la soluzione?</b>";
-          html = solveBox(false);
-        } else {
-          msg = "Si è prenotato <b>" + ruotaEsc(s.names[s.buzzed]) + "</b>.";
-          html = waitBtn("Non è il tuo turno");
-        }
-      } else if (s.phase === "final-choose") {
-        msg = "Chi gioca la <b>Ruota delle Meraviglie</b>?";
-        html = [0, 1, 2].map(function (i) {
-          return bigBtn(i === s.you ? "gold" : "",
-            ruotaEsc(s.names[i]) + " gioca il finale",
-            "scegli-finalista", String(i), i !== s.you);
-        }).join("");
-      } else if (s.kind === "meraviglie" && s.finalist !== s.you) {
-        msg = "Finale di <b>" + ruotaEsc(s.names[s.finalist])
-          + "</b>: fai il tifo!";
-        html = waitBtn("Non è il tuo turno");
-      } else if (!mine && s.kind !== "meraviglie") {
-        msg = "Tocca a <b>" + ruotaEsc(s.names[s.turn]) + "</b>.";
-        html = waitBtn("Non è il tuo turno");
-      } else if (s.phase === "spin" || s.phase === "choice") {
-        if (s.musicaleVoiceLock) {
-          msg = "<b>Round Musicale!</b> Gira la ruota!";
-          html = waitBtn("🎧 Ascolta il conduttore sullo schermo…");
-        } else {
-          msg = s.message;
-          html = buzzBtn("Tocca a te",
-            s.phase === "spin" ? "Premi qui per girare la ruota"
-              : "Premi qui per girare ancora", "gira");
-          if (s.phase === "choice")
-            html += bigBtn("", "Compra una vocale · " + ruotaEuro(500),
-              "compra-vocale", "", s.banks[s.you] < 500);
-          html += '<div class="row2">' + micBtn()
-            + bigBtn("green", s.kind === "musicale"
-                ? "🎵 Indovina la canzone" : "Dai la soluzione",
-                "apri-soluzione")
-            + "</div>";
-        }
-      } else if (s.phase === "spinning" || s.phase === "choice-pending"
-          || s.phase === "ultimo-spin") {
-        msg = s.message;
-        html = waitBtn(s.phase === "choice-pending" ? "Bene!"
-          : s.spinResult ? s.spinResult : "La ruota gira…");
-      } else if (s.phase === "consonant") {
-        msg = ruotaEuro(s.spinValue)
-          + " a lettera: chiama una <b>consonante</b>!";
-        html = micBtn() + letters(RUOTA_CONSONANTI, false);
-      } else if (s.phase === "vowel") {
-        msg = "Scegli la <b>vocale</b> comprata.";
-        html = micBtn() + letters(RUOTA_VOCALI, true);
-      } else if (s.phase === "mystery-choice") {
-        msg = s.message;
-        html = bigBtn("gold", "Gira lo spicchio Mistero!", "mistero-gira")
-          + bigBtn("ghost", "Non rischio: tengo "
-              + ruotaEuro(s.mysteryPending || 0), "mistero-tieni");
-      } else if (s.phase === "jackpot-solve") {
-        msg = s.message;
-        html = solveBox(false);
-      } else if (s.phase === "express-offer") {
-        msg = s.message;
-        html = bigBtn("gold", "Sali sull'Express!", "express-si")
-          + bigBtn("ghost", "Non salgo", "express-no");
-      } else if (s.phase === "express") {
-        msg = s.message;
-        html = '<div class="row2">' + micBtn()
-          + bigBtn("green", "Dai la soluzione", "apri-soluzione") + "</div>"
-          + letters(RUOTA_CONSONANTI, false) + letters(RUOTA_VOCALI, true);
-      } else if (s.phase === "ultimo-letter") {
-        msg = s.message;
-        html = '<div class="row2">' + micBtn()
-          + bigBtn("green", "Dai la soluzione", "apri-soluzione") + "</div>"
-          + letters(RUOTA_CONSONANTI, false);
-      } else if (s.phase === "solve") {
-        msg = s.message;
-        html = solveBox(true);
-      } else if (s.phase === "final-letters") {
-        msg = s.message;
-        html = micBtn() + letters(RUOTA_CONSONANTI, false)
-          + letters(RUOTA_VOCALI, true)
-          + bigBtn("ghost", "Passo al tabellone dopo", "passo-finale");
-      } else if (s.phase === "final-board") {
-        msg = s.message;
-        html = solveBox(false) + bigBtn("ghost", "Passo", "passo-finale");
-      } else if (s.phase === "final-ruba") {
-        msg = s.message;
-        html = micBtn() + letters(RUOTA_CONSONANTI, false)
-          + letters(RUOTA_VOCALI, true) + solveBox(false)
-          + bigBtn("ghost", "Passo", "passo-finale");
-      } else if (s.phase === "final-extra-offer") {
-        msg = s.message;
-        html = bigBtn("gold", "▶ Gioca l'Extra Chance", "extra-si")
-          + bigBtn("ghost", "No grazie", "extra-no");
-      } else if (s.phase === "final-extra-choice") {
-        msg = s.message;
-        html = bigBtn("green", "Tengo " + ruotaEuro(s.finalPrize || 0),
-            "extra-tieni")
-          + bigBtn("gold", "Cambio con l'Extra Chance!", "extra-cambia");
-      } else if (s.phase === "final-envelope") {
-        msg = s.message;
-        html = [0, 1, 2].map(function (i) {
-          var green = i < s.finalSolved;
-          return bigBtn(green ? "green" : "ghost",
-            "Busta " + (i + 1) + (green ? " · Verde: aprila!"
-              : " · Rossa: persa"),
-            "busta", String(i), !green);
-        }).join("");
-      } else {
-        msg = s.message || "";
-        html = waitBtn("");
-      }
-      var oldInput = $("ruotaSolveInput");
-      var keepValue = oldInput && ruotaPhase === s.phase
-        ? oldInput.value : "";
-      var wasFocused = !!(oldInput
-        && document.activeElement === oldInput);
-      ruotaPhase = s.phase;
-      $("ruotaMsg").innerHTML = String(msg || "")
-        .replace(/<(?!(\/?b>))/g, "&lt;");
-      $("ruotaActions").innerHTML = html;
-      var input = $("ruotaSolveInput");
-      if (input) {
-        if (keepValue) input.value = keepValue;
-        if (wasFocused) input.focus();
-        input.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            ruotaSend("soluzione", input.value);
-          }
-        });
-      }
-      var mic = $("ruotaMicBtn");
-      if (mic) mic.addEventListener("click", ruotaListen);
-      Array.prototype.forEach.call(
-        document.querySelectorAll("#ruotaActions [data-ruota-act]"),
-        function (btn) {
-          btn.addEventListener("click", function () {
-            if (btn.getAttribute("data-ruota-act") === "soluzione-invia") {
-              var inp = $("ruotaSolveInput");
-              ruotaSend("soluzione", inp ? inp.value : "");
-            } else {
-              ruotaSend(btn.getAttribute("data-ruota-act"),
-                btn.getAttribute("data-ruota-val") || "");
-            }
-          });
-        });
-    }
-    /* Microfono del telefono: consonante/vocale a voce, oppure
-       la soluzione dettata nella casella. */
-    function ruotaListen() {
-      ensureAudio();
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      var btn = $("ruotaMicBtn");
-      if (!SR) {
-        $("ruotaMsg").innerHTML = "Su questo telefono il microfono "
-          + "non è disponibile: tocca le lettere o scrivi la soluzione.";
-        return;
-      }
-      var rec = new SR();
-      rec.lang = "it-IT";
-      rec.interimResults = false;
-      rec.maxAlternatives = 3;
-      if (btn) btn.textContent = "🎙️ Ti ascolto… parla!";
-      rec.onresult = function (ev) {
-        var said = "";
-        for (var i = 0; i < ev.results[0].length; i++)
-          said += " " + ev.results[0][i].transcript;
-        said = said.toLowerCase();
-        var s = ruotaState;
-        var input = $("ruotaSolveInput");
-        if (input && s && ["solve", "fast-solve", "jackpot-solve",
-            "final-board", "final-ruba"].indexOf(s.phase) >= 0) {
-          input.value = ev.results[0][0].transcript.trim().toUpperCase();
-          input.focus();
-          return;
-        }
-        var names = { a: "A", bi: "B", ci: "C", di: "D", e: "E",
-          effe: "F", gi: "G", acca: "H", i: "I", kappa: "K", elle: "L",
-          emme: "M", enne: "N", o: "O", pi: "P", cu: "Q", erre: "R",
-          esse: "S", ti: "T", u: "U", vu: "V", doppia: "W", ics: "X",
-          ipsilon: "Y", zeta: "Z" };
-        var words = said.replace(/[^a-zàèéìòù ]/g, " ").split(/\s+/);
-        for (var w = 0; w < words.length; w++) {
-          var letter = names[words[w]]
-            || (words[w].length === 1 ? words[w].toUpperCase() : "");
-          if (letter && s && !(s.used || {})[letter]) {
-            ruotaSend("lettera", letter);
-            return;
-          }
-        }
-        if (said.indexOf("gira") >= 0) { ruotaSend("gira"); return; }
-        if (said.indexOf("vocale") >= 0) {
-          ruotaSend("compra-vocale"); return;
-        }
-        $("ruotaMsg").innerHTML = "Non ho capito: riprova col "
-          + "microfono o tocca le lettere.";
-      };
-      rec.onerror = function () {
-        if (btn) btn.textContent = "🎙️ Riapri il microfono";
-      };
-      rec.onend = function () {
-        if (btn && document.body.contains(btn))
-          btn.textContent = "🎙️ Riapri il microfono";
-      };
-      try { rec.start(); } catch (e) { rec.onerror(); }
-    }
-    /* Apertura: subito il telecomando, niente scelta iniziale. */
-    document.title = "Telecomando Gira la Ruota";
-    $("titolo").innerHTML =
-      'TELECOMANDO <span class="gold">GIRA LA RUOTA</span>';
-    $("sub").innerHTML = "";
-    $("home").classList.add("hidden");
-    $("host").classList.add("hidden");
-    $("phone").classList.add("hidden");
-    $("musicaBtn").classList.add("hidden");
-    var ruotaEl = $("ruota");
-    ruotaEl.classList.remove("hidden");
-    ruotaEl.className = "c" + ruotaYou;
-    $("ruotaName").textContent = "Giocatore " + (ruotaYou + 1);
-    $("ruotaMusic").addEventListener("click", function () {
-      ruotaSend("musica", "");
-    });
-    $("ruotaPopup").addEventListener("click", function () {
-      $("ruotaPopup").classList.add("hidden");
-    });
-    if (validCode(ruotaCode)) {
-      ruotaClient = mqttMiniClient({
-        clientId: "ruota-telefono",
-        topics: [ruotaTopic("ack")],
-        onStatus: function (connected) {
-          var dot = $("ruotaDot");
-          dot.classList.toggle("on", !!connected);
-          dot.setAttribute("aria-label",
-            connected ? "Collegato" : "Non collegato");
-          if (connected) {
-            ruotaClient.publish(ruotaTopic("hello"), "hello");
-            if (!ruotaState)
-              $("ruotaMsg").textContent =
-                "Collegato allo schermo del gioco!";
-          } else if (!ruotaState) {
-            $("ruotaMsg").textContent =
-              "Collegamento caduto: riprovo da solo…";
-          }
-        },
-        onMessage: function (topicName, payload) {
-          if (payload.indexOf("stato:") !== 0) return;
-          try {
-            ruotaState = JSON.parse(
-              decodeURIComponent(payload.slice(6)));
-            ruotaRender();
-          } catch (e) {}
-        }
-      });
-      setInterval(function () {
-        if (ruotaClient) ruotaClient.publish(ruotaTopic("hello"), "ping");
-      }, 8000);
-    } else {
-      $("ruotaMsg").textContent =
-        "Codice non valido: inquadra di nuovo il QR sullo schermo.";
-    }
-  }
-
   /* ===== Apertura col QR: ?buzz=CODICE -> subito il pulsantone ===== */
   var qrCode = codeFromUrl();
   var squadraM = String(window.location.search || "").match(/[?&]squadra=(blu|rossa)/);
@@ -1689,6 +1140,285 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
   if (qrCode) {
     $("sub").innerHTML = "";
     startPhone(qrCode, true);
+  }
+
+  /* ===== GIRA LA RUOTA: ?ruota=CODICE&giocatore=N&v=3 =====
+     Telecomando già collegato, senza schermata di scelta, come
+     Intesa. Topic ruota-classica/v1/<codice>/hello|comando|ack.
+     Telefono->schermo: "hello", "ping" ogni 8s, e
+     "comando:"+encodeURIComponent(JSON.stringify({a,v,n})).
+     Schermo->telefono: "stato:"+encodeURIComponent(JSON publicState). */
+  var ruotaM = String(window.location.search || "").match(/[?&]ruota=([A-Za-z0-9-]{8,9})/);
+  if (ruotaM) {
+    var rCode = normalizeCode(ruotaM[1]);
+    var rGiocM = String(window.location.search || "").match(/[?&]giocatore=([123])/);
+    var rYou = rGiocM ? (parseInt(rGiocM[1], 10) - 1) : 0;
+    var rState = null, rClient = null, rConnected = false, rConsenso = false;
+    var rPopupSeq = null, rMicOn = false, rRec = null, rPing = null;
+    var rColors = ["#2563eb", "#dc2626", "#16a34a"];
+    document.title = "Telecomando Gira la Ruota";
+    document.body.style.background = "radial-gradient(120% 90% at 50% 0%, " + rColors[rYou] + " 0%, #0a1430 70%)";
+    $("home").classList.add("hidden");
+    $("host").classList.add("hidden");
+    $("phone").classList.add("hidden");
+    $("ruota").classList.remove("hidden");
+    $("sub").innerHTML = "";
+    $("rTitolo").textContent = "🎡 GIRA LA RUOTA · Giocatore " + (rYou + 1);
+
+    function rTopic(suffix) { return "ruota-classica/v1/" + rCode.toLowerCase() + "/" + suffix; }
+    function rSay(html) { $("rStatus").innerHTML = html; }
+    function rFeedback(t, c) { var e = $("rFeedback"); e.textContent = t || ""; e.style.color = c || ""; }
+    function rSend(a, v) {
+      ensureAudio(); beep(760);
+      if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
+      requestWakeLock();
+      if (!rClient || !rConnected) { rFeedback("⚠️ Non sono ancora collegato: controlla internet e riprova tra un attimo.", "#ffd75e"); return false; }
+      var nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      rClient.publish(rTopic("comando"), "comando:" + encodeURIComponent(JSON.stringify({ a: a, v: v || "", n: nonce })));
+      return true;
+    }
+    function rMoney(n) { return Number(n || 0).toLocaleString("it-IT") + " €"; }
+
+    /* --- microfono locale: consenso una volta, poi Riapri/Richiudi --- */
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var LETTERE = { a:"A",bi:"B",ci:"C",di:"D",e:"E",effe:"F",gi:"G",acca:"H",i:"I",elle:"L",emme:"M",enne:"N",o:"O",pi:"P",cu:"Q",erre:"R",esse:"S",ti:"T",u:"U",vu:"V",zeta:"Z" };
+    function rParseVoice(text) {
+      var t = String(text || "").toLowerCase().trim();
+      var st = rState || {}, phase = String(st.phase || "");
+      if (phase.indexOf("solve") >= 0 || !$("rSoluzioneBox").classList.contains("hidden")) {
+        $("rSoluzione").value = String(text || "").toUpperCase().trim();
+        rFeedback("✍️ Soluzione scritta: premi Conferma.", "#ffd75e");
+        return;
+      }
+      if (/prenot/.test(t)) { rSend("prenota"); return; }
+      if (/avanti|continua/.test(t)) { rSend("avanti"); return; }
+      if (/indovin|soluzion/.test(t)) { rSend("apri-soluzione"); return; }
+      var compra = /compra|vocale/.test(t) && !/consonante/.test(t);
+      var m = t.match(/(?:consonante|vocale|lettera)\s+([a-zàèéìòù]+)/) || t.match(/^([a-z])\b/);
+      var lettera = "";
+      if (m) { var w = m[1]; lettera = w.length === 1 ? w.toUpperCase() : (LETTERE[w] || ""); }
+      if (compra && phase === "choice") {
+        rSend("compra-vocale");
+        if (lettera && "AEIOU".indexOf(lettera) >= 0)
+          setTimeout(function () { rSend("lettera", lettera); }, 800);
+        return;
+      }
+      if (lettera) { rSend("lettera", lettera); return; }
+      if (/gira|ruota/.test(t)) { rSend("gira"); return; }
+      rFeedback("🎙️ Ho sentito «" + text + "»: dì «gira», «la consonante R di Roma» o «compra la vocale A».", "#ffd75e");
+    }
+    function rMicStart() {
+      if (!SR) { rFeedback("🎙️ Qui il riconoscimento vocale non c'è: usa le lettere e la tastiera.", "#ffd75e"); return; }
+      try {
+        if (!rRec) {
+          rRec = new SR();
+          rRec.lang = "it-IT"; rRec.interimResults = true; rRec.continuous = false;
+          rRec.onresult = function (ev) {
+            var fin = "", i;
+            for (i = ev.resultIndex; i < ev.results.length; i++)
+              if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+            if (fin.trim()) rParseVoice(fin);
+          };
+          rRec.onend = function () { rMicOn = false; rRenderMic(); };
+          rRec.onerror = function () { rMicOn = false; rRenderMic(); };
+        }
+        rRec.start(); rMicOn = true; rRenderMic();
+        rFeedback("🎙️ Microfono aperto: parla ora.", "#4be38a");
+      } catch (e) { rMicOn = false; rRenderMic(); }
+    }
+    function rRenderMic() {
+      var b = $("rMicBtn");
+      b.textContent = rMicOn ? "🔴 Richiudi il microfono" : "🎙️ Riapri il microfono";
+      b.style.background = rMicOn ? "linear-gradient(180deg,#ff8a7a,#c62828)" : "linear-gradient(180deg,#ffb03a,#f07800)";
+    }
+    $("rMicBtn").addEventListener("click", function () {
+      ensureAudio();
+      if (rMicOn && rRec) { try { rRec.stop(); } catch (e) {} rMicOn = false; rRenderMic(); }
+      else rMicStart();
+    });
+    $("rConsensoBtn").addEventListener("click", function () {
+      ensureAudio(); beep(990); rConsenso = true;
+      $("rConsenso").classList.add("hidden");
+      $("rMain").classList.remove("hidden");
+      /* Priming iPhone come in Intesa: «Pronti? Via!» col bing. */
+      try {
+        if (window.speechSynthesis) {
+          var u = new SpeechSynthesisUtterance("Pronti? Via!");
+          u.lang = "it-IT"; speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+      setTimeout(function () { beep(1320); rMicStart(); setTimeout(function(){ if (rMicOn && rRec) { try { rRec.stop(); } catch(e){} } }, 1200); }, 900);
+      rRender();
+    });
+    $("rSenzaMicBtn").addEventListener("click", function () {
+      ensureAudio(); rConsenso = true;
+      $("rConsenso").classList.add("hidden");
+      $("rMain").classList.remove("hidden");
+      rRender();
+    });
+
+    /* --- pulsantone e comandi --- */
+    var rBigAction = null;
+    $("rBigBtn").addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if ($("rBigBtn").disabled || !rBigAction) return;
+      rSend(rBigAction.a, rBigAction.v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#rMenu .gioco"), function (b) {
+      b.addEventListener("click", function () { if (rSend("modo", b.getAttribute("data-modo"))) rFeedback("🎲 Gioco scelto: si comincia!", "#ffd75e"); });
+    });
+    $("rSoluzioneInvia").addEventListener("click", function () {
+      var v = $("rSoluzione").value.trim().toUpperCase();
+      if (v && rSend("soluzione", v)) { $("rSoluzione").value = ""; }
+    });
+    $("rSoluzioneChiudi").addEventListener("click", function () { rSend("chiudi-soluzione"); });
+    $("rSoluzione").addEventListener("keydown", function (e) { if (e.key === "Enter") $("rSoluzioneInvia").click(); });
+
+    function rBtn(label, a, v, color) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "comando on"; b.textContent = label;
+      if (color) { b.style.background = color; b.style.color = "#fff"; }
+      b.addEventListener("click", function () { rSend(a, v); });
+      return b;
+    }
+    function rRender() {
+      var st = rState;
+      var big = $("rBigBtn"), grid = $("rComandi");
+      grid.innerHTML = "";
+      if (!st) {
+        big.textContent = "Aspetta…"; big.disabled = true; big.className = "buzz aspetta"; rBigAction = null;
+        $("rMenu").classList.remove("hidden");
+        return;
+      }
+      var you = (typeof st.you === "number") ? st.you : rYou;
+      var myTurn = st.turn === you;
+      var phase = String(st.phase || ""), screen = String(st.screen || "");
+      $("rMenu").classList.toggle("hidden", !(screen === "home" || screen === "menu" || phase === "home" || phase === "menu"));
+      var names = st.names || [], banks = st.banks || [], totals = st.totals || [];
+      $("rInfo").innerHTML =
+        (st.stageName ? "<b>" + st.stageName + "</b>" + (st.stageTotal ? " (" + st.stageIndex + "/" + st.stageTotal + ")" : "") + "<br>" : "") +
+        (st.cat ? "Categoria: <b>" + st.cat + "</b><br>" : "") +
+        names.map(function (n, i) {
+          return (i === st.turn ? "▶ " : "") + n + ": " + rMoney(banks[i]) + " · totale " + rMoney(totals[i]);
+        }).join("<br>") +
+        (st.spinResult ? "<br>🎡 " + st.spinResult : (st.spinValue ? "<br>🎡 " + rMoney(st.spinValue) + " a lettera" : "")) +
+        (typeof st.timeLeft === "number" && st.timeLeft > 0 ? "<br>⏱ <b>" + st.timeLeft + "</b> secondi" : "");
+      if (st.message) $("rMessage").innerHTML = st.message;
+      /* soluzione */
+      var solvePhase = phase.indexOf("solve") >= 0;
+      $("rSoluzioneBox").classList.toggle("hidden", !solvePhase);
+      /* pulsantone */
+      big.disabled = false; big.className = "buzz"; rBigAction = null;
+      function aspetta(label) { big.textContent = label || "Aspetta…"; big.disabled = true; big.className = "buzz aspetta"; }
+      if (st.voiceLock && phase === "fast") aspetta("🎧 Ascolta la domanda…");
+      else if (st.musicaleVoiceLock) aspetta("🎧 Ascolta il conduttore…");
+      else if (phase === "fast-ready") { big.textContent = "PARTI"; big.classList.add("tocca-a-te"); rBigAction = { a: "via-veloce" }; }
+      else if (phase === "fast") {
+        if (st.lockedOut && st.lockedOut[you]) aspetta("Fuori per questa frase");
+        else { big.textContent = "PRENOTA"; rBigAction = { a: "prenota" }; }
+      }
+      else if (phase === "spin" || phase === "choice") {
+        if (myTurn) { big.textContent = "🎡 GIRA"; big.classList.add("tocca-a-te"); rBigAction = { a: "gira" }; }
+        else aspetta();
+      }
+      else if (phase === "consonant" || phase === "vowel" || phase.indexOf("letter") >= 0) {
+        if (myTurn) { big.textContent = phase === "vowel" ? "Dì la vocale" : "Dì la consonante"; big.classList.add("tocca-a-te", "mic"); rBigAction = null;
+          big.disabled = false;
+          big.onclick = function () { if (!rMicOn) rMicStart(); };
+        } else aspetta();
+      }
+      else if (phase === "manche-end" || phase === "fast-end" || phase === "end") {
+        big.textContent = "AVANTI"; big.classList.add("tocca-a-te"); rBigAction = { a: "avanti" };
+      }
+      else if (myTurn) { big.textContent = "TOCCA A TE"; big.classList.add("tocca-a-te"); }
+      else aspetta();
+      if (phase !== "consonant" && phase !== "vowel" && phase.indexOf("letter") < 0) big.onclick = null;
+      /* comandi che servono ora */
+      if (myTurn && (phase === "choice") && Number(banks[you] || 0) >= 500)
+        grid.appendChild(rBtn("🛒 Compra una vocale · 500 €", "compra-vocale", "", "linear-gradient(180deg,#2ee6a8,#00a86b)"));
+      if (myTurn && (phase === "spin" || phase === "choice" || phase === "express" || phase === "ultimo-letter"))
+        grid.appendChild(rBtn("🎵 Indovina", "apri-soluzione", "", "linear-gradient(180deg,#7b1fa2,#4a148c)"));
+      if (st.mysteryPending && myTurn) {
+        grid.appendChild(rBtn("❓ Mistero: gira", "mistero-gira"));
+        grid.appendChild(rBtn("❓ Mistero: tieni 500 €", "mistero-tieni"));
+      }
+      if (phase.indexOf("express") >= 0 && myTurn) {
+        grid.appendChild(rBtn("⚡ Express: sì", "express-si"));
+        grid.appendChild(rBtn("⚡ Express: no", "express-no"));
+      }
+      if (phase.indexOf("extra") >= 0) {
+        grid.appendChild(rBtn("Extra: sì", "extra-si"));
+        grid.appendChild(rBtn("Extra: no", "extra-no"));
+        grid.appendChild(rBtn("Extra: tieni", "extra-tieni"));
+        grid.appendChild(rBtn("Extra: cambia", "extra-cambia"));
+      }
+      if (phase.indexOf("final") >= 0 || phase.indexOf("meraviglie") >= 0) {
+        grid.appendChild(rBtn("⏭ Passo finale", "passo-finale"));
+        [0,1,2].forEach(function (i) { grid.appendChild(rBtn("✉️ Busta " + (i+1), "busta", String(i))); });
+      }
+      if (screen === "home" || phase === "scegli-finalista")
+        grid.appendChild(rBtn("🏆 Sono il finalista", "scegli-finalista", String(you)));
+      grid.appendChild(rBtn("← Menù", "menu"));
+      /* lettere */
+      var lettersBox = $("rLettere");
+      var showLetters = myTurn && (phase === "consonant" || phase === "vowel" || phase === "express" || phase === "ultimo-letter" || phase.indexOf("final-letter") >= 0 || phase === "final-ruba");
+      lettersBox.classList.toggle("hidden", !showLetters);
+      if (showLetters) {
+        lettersBox.innerHTML = "";
+        "ABCDEFGHILMNOPQRSTUVZ".split("").forEach(function (L) {
+          var isVowel = "AEIOU".indexOf(L) >= 0;
+          if (phase === "consonant" && isVowel) return;
+          if (phase === "vowel" && !isVowel) return;
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "comando on"; b.textContent = L;
+          b.style.minHeight = "52px"; b.style.fontSize = "20px";
+          if (st.used && st.used[L]) { b.disabled = true; b.className = "comando"; }
+          b.addEventListener("click", function () { rSend("lettera", L); });
+          lettersBox.appendChild(b);
+        });
+      }
+      /* popup esito/verdetto */
+      if (st.popup && st.popup.seq !== rPopupSeq && (Date.now() - (st.popup.at || 0) <= 4000)) {
+        rPopupSeq = st.popup.seq;
+        var p = st.popup, ov = $("esitoPopup");
+        var vinto = p.kind === "esito" ? (p.winner === you) : !!p.ok;
+        ov.style.background = vinto ? "linear-gradient(180deg,#00c853,#007a33)" : "linear-gradient(180deg,#e53935,#8e1414)";
+        $("esitoIcona").textContent = p.kind === "esito" ? (vinto ? "👍" : "👎") : (vinto ? "✅" : "❌");
+        $("esitoTesto").textContent = p.title || (vinto ? "Hai vinto!" : "Hai perso!");
+        $("esitoMontepremi").textContent = p.detail || p.word || "";
+        ov.classList.remove("hidden"); ov.style.display = "flex";
+        ensureAudio(); beep(vinto ? 1320 : 220);
+        if (navigator.vibrate) navigator.vibrate(vinto ? 80 : [80,60,80]);
+        setTimeout(function () { ov.style.display = "none"; }, p.kind === "esito" ? 3500 : 2000);
+      }
+      if (typeof st.soundOn === "boolean") setMusicaIcon(st.soundOn);
+    }
+
+    /* musica sincronizzata: stesso tasto tondo in alto a sinistra */
+    $("musicaBtn").addEventListener("click", function () { rSend("musica"); }, true);
+
+    rClient = mqttMiniClient({
+      clientId: "ruota-telefono",
+      topics: [rTopic("ack")],
+      onStatus: function (connected) {
+        rConnected = connected;
+        rSay(connected ? '<span class="ok">🟢</span>' : '<span class="bad">🔴</span>');
+        if (connected) {
+          rClient.publish(rTopic("hello"), "hello");
+          requestWakeLock();
+          if (rPing) clearInterval(rPing);
+          rPing = setInterval(function () { if (rClient && rConnected) rClient.publish(rTopic("hello"), "ping"); }, 8000);
+        }
+      },
+      onMessage: function (topicName, payload) {
+        if (String(topicName || "").split("/").pop() !== "ack") return;
+        var what = String(payload || "");
+        if (what.indexOf("stato:") !== 0) return;
+        try { rState = JSON.parse(decodeURIComponent(what.slice(6))); } catch (e) { return; }
+        if (rConsenso) rRender();
+      }
+    });
+    rRender();
   }
 })();
 </script>
