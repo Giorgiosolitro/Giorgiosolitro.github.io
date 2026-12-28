@@ -287,7 +287,7 @@
         <button class="btn ghost" id="rSenzaMicBtn" type="button">⌨️ Senza microfono, risposte scritte</button>
         <p class="note">Serve per chiamare la consonante e rispondere a voce. Una volta sola.</p>
       </div>
-      <div id="rMain" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%">
+      <div id="rMain" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%">
         <div class="menugiochi hidden" id="rMenu">
           <h2>Scegli il gioco</h2>
           <button class="gioco completo" type="button" data-modo="completo">▶ Gioco completo</button>
@@ -1286,8 +1286,16 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
       var big = $("rBigBtn"), grid = $("rComandi");
       grid.innerHTML = "";
       if (!st) {
-        big.textContent = "Aspetta…"; big.disabled = true; big.className = "buzz aspetta"; rBigAction = null;
+        /* Interfaccia completa subito, anche prima che il tablet
+           mandi lo stato: menù, pulsantone attivo e comandi. */
+        big.textContent = "PRENOTA"; big.disabled = false; big.className = "buzz tocca-a-te";
+        rBigAction = { a: "prenota" };
         $("rMenu").classList.remove("hidden");
+        $("rInfo").innerHTML = "In attesa dello schermo del gioco…";
+        grid.appendChild(rBtn("🎡 Gira la ruota", "gira"));
+        grid.appendChild(rBtn("🛒 Compra una vocale", "compra-vocale"));
+        grid.appendChild(rBtn("🎵 Indovina", "apri-soluzione", "", "linear-gradient(180deg,#7b1fa2,#4a148c)"));
+        grid.appendChild(rBtn("← Menù", "menu"));
         return;
       }
       var you = (typeof st.you === "number") ? st.you : rYou;
@@ -1415,7 +1423,7 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
         var what = String(payload || "");
         if (what.indexOf("stato:") !== 0) return;
         try { rState = JSON.parse(decodeURIComponent(what.slice(6))); } catch (e) { return; }
-        if (rConsenso) rRender();
+        rRender();
       }
     });
     rRender();
