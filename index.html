@@ -335,9 +335,10 @@
 <div id="passaManoPopup" class="hidden" role="alertdialog" aria-live="assertive" style="position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,10,40,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">
   <div id="passaManoCard" style="text-align:center;color:#fff;width:min(94vw,520px);padding:30px 22px;border:4px solid #ffd75e;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 34px rgba(255,215,94,.35);animation:pop .18s ease-out;background:linear-gradient(180deg,#16265c,#060d22)">
     <div style="font-size:84px;line-height:1;color:#ffd75e;text-shadow:0 6px 24px rgba(255,215,94,.45)">⇄</div>
-    <div style="font-weight:900;font-size:clamp(38px,10vw,56px);line-height:1.1;margin:14px 0;color:#ffd75e;letter-spacing:1px">PASSA LA MANO</div>
+    <div id="passaManoTitolo" style="font-weight:900;font-size:clamp(38px,10vw,56px);line-height:1.1;margin:14px 0;color:#ffd75e;letter-spacing:1px">PASSA LA MANO</div>
     <div id="passaManoTesto" style="font-weight:800;font-size:clamp(22px,6vw,30px);line-height:1.3"></div>
-    <div style="font-weight:700;font-size:18px;line-height:1.35;margin-top:12px;opacity:.92">Dieci secondi scaduti: il titolo passa all'altra squadra.</div>
+    <div id="passaManoSotto" style="font-weight:700;font-size:18px;line-height:1.35;margin-top:12px;opacity:.92">Dieci secondi scaduti: il titolo passa all'altra squadra.</div>
+    <button id="cediCatenaBtn" type="button" style="display:none;width:100%;min-height:84px;margin-top:24px;padding:16px 20px;border:4px solid #fff;border-radius:24px;background:linear-gradient(180deg,#ffe08a,#ffc93c);color:#201600;font-weight:900;font-size:clamp(24px,6vw,32px);cursor:pointer;box-shadow:0 10px 0 #8a6d00,0 18px 36px rgba(0,0,0,.45)">⇄ CEDI LA CATENA</button>
   </div>
 </div>
 
@@ -377,7 +378,7 @@
      quello che ascolta la risposta. I telefoni sono solo
      telecomandi/pulsanti: niente riconoscimento sul telefono
      e niente invio della parola riconosciuta, ripristinato
-     il 28/12/2026 sera su richiesta di Sir Giorgio; v=25
+     il 28/12/2026 sera su richiesta di Sir Giorgio; v=26
      del QR),
      "turno:continua:<etichetta codificata>" (il tasto grande
      è anche il Continua che porta avanti tra giochi e
@@ -396,6 +397,24 @@
      nome si mostra «Squadra Blu» / «Squadra Rossa».
      "passa-mano-off" lo nasconde subito. Retrocompatibile:
      i vecchi telecomandi ignorano l'ack sconosciuto),
+     "cedi-catena:<blu|rossa>[:<nome vincente codificato>
+     [:<nome altra squadra codificato>]]" (Catena Musicale,
+     v=26: scaduti i 10 secondi per il titolo il gioco si
+     FERMA con calma e dà alla squadra che ha vinto la
+     catena il comando di cederla, come nell'originale:
+     chi vince dice «do la catena a loro» e solo da quel
+     comando parte in automatico il turno degli altri, che
+     la devono prendere e basta. Lo schermo manda questo
+     ack a TUTTI i telecomandi, su entrambi i codici
+     squadra, con la squadra vincente: sui telefoni della
+     vincente compare il pop-up oro/blu notte «CEDI LA
+     CATENA» col tasto grande azionabile, sugli altri il
+     pop-up informativo che si aspetta la cessione. Il
+     pop-up resta fermo, niente sparizione automatica:
+     premuto il tasto, il telefono manda sul topic comando
+     "comando:cedi-catena:<nonce>" e lo schermo fa partire
+     il passaggio (poi manda "passa-mano:..." come sopra).
+     "cedi-catena-off" nasconde subito il pop-up),
      "musica:on" / "musica:off" (stato della musichetta a tutti
      i telecomandi insieme: icone ON/OFF sincronizzate),
      payload esatto "ok" (tempo fermo, 3 secondi per rispondere),
@@ -756,10 +775,58 @@
   }
   var turnoStato = "";
   var passaManoTimer = null, passaManoLast = "", passaManoLastAt = 0;
+  var passaManoModo = ""; /* "" | "passa" | "cedi-vincente" | "cedi-altri" */
   function nascondiPassaMano() {
     if (passaManoTimer) { clearTimeout(passaManoTimer); passaManoTimer = null; }
+    passaManoModo = "";
     var ov = $("passaManoPopup");
     if (ov) { ov.classList.add("hidden"); ov.style.display = "none"; }
+    var cb = $("cediCatenaBtn");
+    if (cb) { cb.style.display = "none"; cb.disabled = false; cb.textContent = "⇄ CEDI LA CATENA"; }
+  }
+  function miaSquadra() {
+    var m = String(window.location.search || "").match(/[?&]squadra=(blu|rossa)/);
+    return m ? m[1] : "";
+  }
+  function mostraCediCatena(what) {
+    /* ack "cedi-catena:<blu|rossa>[:<nome vincente codificato>
+       [:<nome altra squadra codificato>]]" a TUTTI i
+       telecomandi (v=26): il gioco è fermo con calma dopo i
+       10 secondi e aspetta il comando della squadra che ha
+       vinto la catena. Sui suoi telefoni il tasto grande
+       «CEDI LA CATENA» è azionabile; sugli altri pop-up
+       informativo. Resta fermo finché non si cede davvero
+       (poi arriva "passa-mano:...") o "cedi-catena-off". */
+    var parts = what.split(":");
+    var vincente = parts[1] === "rossa" ? "rossa" : "blu";
+    var nomeVincente = "", nomeAltra = "";
+    if (parts.length > 2) { try { nomeVincente = decodeURIComponent(parts[2]); } catch (e) { nomeVincente = parts[2]; } }
+    if (parts.length > 3) { try { nomeAltra = decodeURIComponent(parts.slice(3).join(":")); } catch (e) { nomeAltra = parts.slice(3).join(":"); } }
+    nomeVincente = nomeVincente.trim() || (vincente === "rossa" ? "Squadra Rossa" : "Squadra Blu");
+    nomeAltra = nomeAltra.trim() || (vincente === "rossa" ? "Squadra Blu" : "Squadra Rossa");
+    var mia = miaSquadra();
+    var sonoVincente = !mia || mia === vincente;
+    var giaVisibile = passaManoModo === "cedi-vincente" || passaManoModo === "cedi-altri";
+    passaManoModo = sonoVincente ? "cedi-vincente" : "cedi-altri";
+    if (passaManoTimer) { clearTimeout(passaManoTimer); passaManoTimer = null; }
+    var ov = $("passaManoPopup"), card = $("passaManoCard");
+    card.style.background = "linear-gradient(180deg,#16265c,#060d22)";
+    card.style.borderColor = "#ffd75e";
+    $("passaManoTitolo").textContent = "CEDI LA CATENA";
+    $("passaManoTesto").style.color = vincente === "rossa" ? "#ff9d9d" : "#93c5fd";
+    var cb = $("cediCatenaBtn");
+    if (sonoVincente) {
+      $("passaManoTesto").textContent = nomeVincente + ", avete vinto la catena!";
+      $("passaManoSotto").textContent = "Con calma: quando dite «do la catena a loro», premete il tasto e parte il turno di " + nomeAltra + ".";
+      if (!cb.disabled) { cb.style.display = ""; cb.textContent = "⇄ CEDI LA CATENA"; }
+      else cb.style.display = "";
+    } else {
+      $("passaManoTesto").textContent = nomeVincente + " cede la catena a " + nomeAltra + "!";
+      $("passaManoSotto").textContent = "Aspettate: appena " + nomeVincente + " preme «Cedi la catena», tocca a " + nomeAltra + ", che la deve prendere e basta.";
+      cb.style.display = "none";
+    }
+    ov.classList.remove("hidden"); ov.style.display = "flex";
+    if (!giaVisibile && navigator.vibrate) { try { navigator.vibrate(80); } catch (e) {} }
   }
   function mostraPassaMano(what) {
     /* ack "passa-mano:<blu|rossa>[:<nome codificato>]" a
@@ -781,6 +848,11 @@
        passa resta solo come accento sul nome. */
     card.style.background = "linear-gradient(180deg,#16265c,#060d22)";
     card.style.borderColor = "#ffd75e";
+    passaManoModo = "passa";
+    $("passaManoTitolo").textContent = "PASSA LA MANO";
+    $("passaManoSotto").textContent = "Dieci secondi scaduti: il titolo passa all'altra squadra.";
+    var cb0 = $("cediCatenaBtn");
+    if (cb0) { cb0.style.display = "none"; cb0.disabled = false; cb0.textContent = "⇄ CEDI LA CATENA"; }
     $("passaManoTesto").style.color = rossa ? "#ff9d9d" : "#93c5fd";
     $("passaManoTesto").textContent = "Tocca a " + nome + "!";
     ov.classList.remove("hidden"); ov.style.display = "flex";
@@ -911,6 +983,8 @@
              pulsantone lo accende. Il telefono non ascolta. */
           return;
         }
+        if (what.indexOf("cedi-catena:") === 0 || what === "cedi-catena") { mostraCediCatena(what); return; }
+        if (what === "cedi-catena-off") { nascondiPassaMano(); return; }
         if (what.indexOf("passa-mano:") === 0 || what === "passa-mano") { mostraPassaMano(what); return; }
         if (what === "passa-mano-off") { nascondiPassaMano(); return; }
         if (what.indexOf("terzo-offerta:") === 0) {
@@ -1064,6 +1138,7 @@
     ["riascolta", "🗣️ Riascolta la definizione"],
     ["passo", "⏭ Passo"],
     ["titolo", "🎵 Indovina il titolo"],
+    ["cedi-catena", "⇄ Cedi la catena"],
     ["jolly", "🃏 Jolly · lettera in più"],
     ["compra", "🛒 Compra il terzo elemento"],
     ["non-compro", "✖ Non compro"],
@@ -1323,7 +1398,26 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     show("phone");
     setTimeout(function () { $("codeInput").focus(); }, 50);
   });
-  $("passaManoPopup").addEventListener("click", nascondiPassaMano);
+  $("passaManoPopup").addEventListener("click", function () {
+    /* Il pop-up «Cedi la catena» resta fermo con calma: un
+       tocco fuori dal tasto non lo deve far sparire. */
+    if (passaManoModo === "passa") nascondiPassaMano();
+  });
+  $("cediCatenaBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (passaManoModo !== "cedi-vincente") return;
+    var cb = $("cediCatenaBtn");
+    if (cb.disabled) return;
+    cb.disabled = true; cb.textContent = "⇄ Cessione inviata…";
+    pressComando("cedi-catena");
+    /* Se lo schermo non risponde col passa-mano, dopo qualche
+       secondo il tasto torna premibile per riprovare. */
+    setTimeout(function () {
+      if (passaManoModo === "cedi-vincente" && cb.disabled) {
+        cb.disabled = false; cb.textContent = "⇄ CEDI LA CATENA";
+      }
+    }, 6000);
+  });
   $("phoneBack").addEventListener("click", function () { phoneCleanup(); show("home"); });
   $("phoneLeave").addEventListener("click", function () {
     phoneCleanup();
