@@ -236,7 +236,8 @@
     <div class="menugiochi hidden" id="phoneConsenso">
       <h2>Prima di tutto</h2>
       <button class="gioco completo" id="consensoBtn" type="button" style="min-height:120px;font-size:1.6rem">🎙️ Consenso microfono per rispondere a voce</button>
-      <p class="note">Serve per rispondere alle domande a voce. Una volta sola: poi c'è il menù dei giochi e non serve più.</p>
+      <button class="btn ghost" id="senzaMicBtn" type="button">⌨️ Senza microfono, risposte scritte</button>
+      <p class="note">Serve per rispondere a voce dal microfono di questo telefono, vicino alla bocca. Una volta sola: poi c'è il menù dei giochi e non serve più.</p>
     </div>
 
     <div class="menugiochi hidden" id="phoneMenu">
@@ -359,10 +360,19 @@
      ogni ricollegamento.
      buzz: payload "buzz:<millisecondi base36><6 caratteri base36>",
      nonce unico per pressione; lo schermo scarta un nonce già visto.
-     ack: "turno:mic-riapri" / "turno:mic-richiudi" (Catena
-     Musicale: dentro il pulsantone c'è scritto «RIAPRI IL
-     MICROFONO» / «RICHIUDI IL MICROFONO» e premendolo il
-     microfono si apre/richiude, niente tasto a parte),
+     ack: "turno:mic-riapri" / "turno:mic-richiudi" (in tutti
+     i giochi in famiglia la domanda parte col microfono
+     SPENTO; dentro il pulsantone c'è scritto «RIAPRI IL
+     MICROFONO» / «RICHIUDI IL MICROFONO»: premendolo si apre
+     il microfono DI QUESTO TELEFONO, vicino alla bocca di chi
+     risponde, non quello del tablet lontano),
+     comando vocale telefono -> schermo, topic .../comando,
+     payload esatto "comando:detto:" + encodeURIComponent(testo
+     riconosciuto): appena si finisce di parlare il telefono
+     manda solo la parola/frase riconosciuta e lo schermo
+     interrompe subito la domanda e la giudica. Senza
+     riconoscimento sul telefono: "comando:senza-mic:<nonce>"
+     e si risponde scritto (v=20 del QR),
      "musica:on" / "musica:off" (stato della musichetta a tutti
      i telecomandi insieme: icone ON/OFF sincronizzate),
      payload esatto "ok" (tempo fermo, 3 secondi per rispondere),
@@ -814,7 +824,13 @@
           else { $("phoneConsenso").classList.add("hidden"); $("phoneMenu").classList.remove("hidden"); }
           return;
         }
-        if (what.indexOf("turno:") === 0) { turnoStato = what; applicaTurno(); return; }
+        if (what.indexOf("turno:") === 0) {
+          turnoStato = what; applicaTurno();
+          /* Domanda nuova = microfono spento; fuori dagli stati
+             microfono la domanda è finita: si smette di ascoltare. */
+          if (what !== "turno:mic-richiudi") stopPhoneMic(false);
+          return;
+        }
         if (what.indexOf("terzo-offerta:") === 0) {
           var parts = what.split(":");
           var cp = $("compraPopup");
@@ -935,9 +951,9 @@
           ensureAudio(); beep(1174);
           if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
           if (turnoStato === "turno:mic-riapri")
-            flashButton("done", "🎙️ Microfono aperto!", "✅ Microfono aperto col pulsantone: rispondi a voce!", "#4be38a");
+            flashButton("done", "🎙️ Ti ascolto…", "✅ Microfono del telefono aperto: rispondi vicino alla bocca!", "#4be38a");
           else
-            flashButton("done", "🎙️ Microfono chiuso", "✅ Microfono richiuduto col pulsantone: premi di nuovo per riaprirlo.", "#4be38a");
+            flashButton("done", "🎙️ Risposta inviata", "✅ Microfono richiuso: risposta mandata allo schermo.", "#4be38a");
         } else if (what === "ok") {
           ensureAudio(); beep(1174);
           if (navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
@@ -1060,8 +1076,127 @@
     if(m) m.addEventListener("click",function(){ $("esitoPopup").style.display="none"; pressComando("menu"); });
   })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
+
+  /* ===== Microfono di QUESTO telefono (v=20) =====
+     In famiglia si risponde dal telefono proprio, vicino alla
+     bocca: il pulsantone gigante apre il riconoscimento vocale
+     locale; finita la frase, il telefono manda allo schermo
+     solo il testo: topic .../comando, payload
+     "comando:detto:" + encodeURIComponent(testo).
+     Tecnica congelata come in Intesa/Ruota: consenso una volta
+     con «Pronti? Via!» + bing su iPhone, mai abort() su Apple
+     (solo stop()), sessione sorda riavviata al massimo due
+     volte. Senza riconoscimento: ripiego scritto senza-mic. */
+  var PhoneSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micRec = null, micOn = false, micWanted = false, micSent = false;
+  var micLastText = "", micRestarts = 0, micManualStop = false;
+  function publishDetto(testo) {
+    testo = String(testo || "").trim();
+    if (!testo || micSent) return false;
+    if (!phone.client || !phone.connected) {
+      feedback("⚠️ Ho sentito «" + testo + "» ma non sono collegato allo schermo.", "#ffd75e");
+      return false;
+    }
+    micSent = true;
+    phone.client.publish(topic(phone.code, "comando"), "comando:detto:" + encodeURIComponent(testo));
+    feedback("🗣️ «" + testo + "» — risposta mandata allo schermo!", "#4be38a");
+    if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) {} }
+    return true;
+  }
+  function stopPhoneMic(deliver) {
+    micWanted = false;
+    /* Consegna subito, prima del buzz che segue: così il detto
+       arriva allo schermo prima del segnale di chiusura. */
+    if (deliver && micLastText && !micSent) publishDetto(micLastText);
+    if (micRec && micOn) { try { micRec.stop(); } catch (e) {} }
+    micOn = false;
+  }
+  function startPhoneMic() {
+    if (!PhoneSR) {
+      feedback("🎙️ Su questo telefono il riconoscimento vocale non c'è: rispondi scritto.", "#ffd75e");
+      if (phone.client && phone.connected)
+        phone.client.publish(topic(phone.code, "comando"),
+          "comando:senza-mic:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+      return false;
+    }
+    micWanted = true; micSent = false; micLastText = ""; micRestarts = 0; micManualStop = false;
+    try {
+      if (!micRec) {
+        micRec = new PhoneSR();
+        micRec.lang = "it-IT"; micRec.interimResults = true; micRec.continuous = false;
+        try { micRec.maxAlternatives = 1; } catch (e) {}
+        micRec.onresult = function (ev) {
+          var fin = "", inter = "", i;
+          for (i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+            else inter += ev.results[i][0].transcript;
+          }
+          if (inter.trim()) { micLastText = inter.trim(); feedback("🎙️ Ti ascolto… «" + micLastText + "»", ""); }
+          if (fin.trim()) {
+            micLastText = fin.trim();
+            micWanted = false;
+            publishDetto(micLastText); /* finita la risposta: parte subito */
+            if (micRec && micOn) { try { micRec.stop(); } catch (e) {} }
+          }
+        };
+        micRec.onerror = function (ev) {
+          var err = ev && ev.error ? String(ev.error) : "";
+          micOn = false;
+          if (err === "not-allowed" || err === "service-not-allowed") {
+            micWanted = false;
+            feedback("🎙️ Microfono non consentito su questo telefono: rispondi scritto.", "#ffd75e");
+            if (phone.client && phone.connected)
+              phone.client.publish(topic(phone.code, "comando"),
+                "comando:senza-mic:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+          } else if (err === "no-speech" && micWanted && !micSent) {
+            feedback("🎙️ Non ho sentito niente: premi di nuovo il pulsantone e rispondi vicino alla bocca.", "#ffd75e");
+          }
+        };
+        micRec.onend = function () {
+          micOn = false;
+          if (micManualStop) { micManualStop = false; publishDetto(micLastText); return; }
+          /* Sessione sorda (capita su iPhone): riavvia, due volte al massimo. */
+          if (micWanted && !micSent && micRestarts < 2) {
+            micRestarts++;
+            setTimeout(function () {
+              if (!micWanted || micSent) return;
+              try { micRec.start(); micOn = true; } catch (e) { micOn = false; }
+            }, 250);
+          }
+        };
+      }
+      if (!micOn) { micRec.start(); micOn = true; }
+      feedback("🎙️ Microfono del telefono aperto: rispondi vicino alla bocca!", "#4be38a");
+      return true;
+    } catch (e) {
+      micOn = false; micWanted = false;
+      feedback("🎙️ Microfono non partito: premi di nuovo il pulsantone.", "#ffd75e");
+      return false;
+    }
+  }
+  function primePhoneMic() {
+    /* Consenso una volta sola, tecnica congelata: «Pronti? Via!»
+       detto dal telefono, bing, microfono provato un attimo e
+       richiuso con stop() (mai abort() su Apple). */
+    try {
+      if (window.speechSynthesis) {
+        var u = new SpeechSynthesisUtterance("Pronti? Via!");
+        u.lang = "it-IT"; speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+    setTimeout(function () {
+      beep(1320);
+      if (startPhoneMic()) setTimeout(function () { stopPhoneMic(false); }, 1200);
+    }, 900);
+  }
+
   function pressComando(id) {
     ensureAudio();
+    if (id === "microfono") {
+      /* Il tasto microfono apre/chiude quello di questo telefono. */
+      if (micOn || micWanted) stopPhoneMic(true); else startPhoneMic();
+    }
+    if (id === "detto" && (micOn || micWanted)) stopPhoneMic(true);
     beep(760);
     if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
     requestWakeLock();
@@ -1080,7 +1215,13 @@
     var now = Date.now();
     if (now - phone.lastPressAt < 650) return; /* tocco e click insieme: uno solo */
     phone.lastPressAt = now;
-    beep(660);
+    /* Tasto gigante negli stati microfono: apre (o consegna e
+       richiude) il microfono di questo telefono. Niente bip
+       dentro il microfono aperto. */
+    var micPress = (turnoStato === "turno:mic-riapri" || turnoStato === "turno:mic-richiudi");
+    if (turnoStato === "turno:mic-riapri" && phone.client && phone.connected) startPhoneMic();
+    else if (turnoStato === "turno:mic-richiudi") stopPhoneMic(true);
+    else if (!micPress) beep(660);
     if (navigator.vibrate) { try { navigator.vibrate(70); } catch (e) {} }
     requestWakeLock();
     if (!phone.client || !phone.connected) {
@@ -1089,7 +1230,12 @@
     }
     var nonce = "buzz:" + now.toString(36) + Math.random().toString(36).slice(2, 8);
     phone.client.publish(topic(phone.code, "buzz"), nonce);
-    flashButton("", "Inviato!", "📡 Segnale partito verso lo schermo del gioco…", "");
+    if (turnoStato === "turno:mic-riapri")
+      flashButton("done", "🎙️ Ti ascolto…", "🎙️ Microfono del telefono aperto: rispondi vicino alla bocca!", "#4be38a");
+    else if (turnoStato === "turno:mic-richiudi")
+      flashButton("done", "🎙️ Risposta inviata", "✅ Risposta mandata allo schermo.", "#4be38a");
+    else
+      flashButton("", "Inviato!", "📡 Segnale partito verso lo schermo del gioco…", "");
     if (phone.ackTimer) clearTimeout(phone.ackTimer);
     phone.ackTimer = setTimeout(function () {
       phone.ackTimer = null;
@@ -1134,12 +1280,25 @@
     $("consensoBtn").addEventListener("click", function () {
     ensureAudio(); beep(990);
     consensoDato = true;
+    primePhoneMic();
     if (phone.client && phone.connected) phone.client.publish(topic(phone.code, "comando"), "comando:consenso:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
     $("phoneConsenso").classList.add("hidden");
     if (dopoConsenso === "pulsante") mostraPulsante();
     else $("phoneMenu").classList.remove("hidden");
   });
 $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsante(); });
+  $("senzaMicBtn").addEventListener("click", function () {
+    ensureAudio(); beep(760);
+    consensoDato = true;
+    if (phone.client && phone.connected) {
+      var n0 = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      phone.client.publish(topic(phone.code, "comando"), "comando:consenso:" + n0);
+      phone.client.publish(topic(phone.code, "comando"), "comando:senza-mic:" + n0 + "s");
+    }
+    $("phoneConsenso").classList.add("hidden");
+    if (dopoConsenso === "pulsante") mostraPulsante();
+    else $("phoneMenu").classList.remove("hidden");
+  });
 
   function joinPhone() {
     ensureAudio();
