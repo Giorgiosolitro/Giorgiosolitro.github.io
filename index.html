@@ -368,8 +368,13 @@
      quello che ascolta la risposta. I telefoni sono solo
      telecomandi/pulsanti: niente riconoscimento sul telefono
      e niente invio della parola riconosciuta, ripristinato
-     il 28/12/2026 sera su richiesta di Sir Giorgio; v=23
+     il 28/12/2026 sera su richiesta di Sir Giorgio; v=24
      del QR),
+     "turno:continua:<etichetta codificata>" (il tasto grande
+     è anche il Continua che porta avanti tra giochi e
+     manche: dentro il pulsantone c'è scritto l'etichetta
+     mandata dallo schermo, o «▶ CONTINUA» senza etichetta;
+     premendolo parte il solito buzz e lo schermo avanza),
      "musica:on" / "musica:off" (stato della musichetta a tutti
      i telecomandi insieme: icone ON/OFF sincronizzate),
      payload esatto "ok" (tempo fermo, 3 secondi per rispondere),
@@ -733,7 +738,18 @@
     var b = $("buzzBtn");
     b.classList.remove("tocca-a-te", "aspetta", "done", "hold", "pressed", "mic");
     b.disabled = false;
-    if (turnoStato === "turno:mic-riapri") { b.classList.add("tocca-a-te", "mic"); b.textContent = "🎙️ RIAPRI IL MICROFONO"; }
+    if (turnoStato === "turno:continua" || turnoStato.indexOf("turno:continua:") === 0) {
+      /* Il tasto grande è anche il Continua (Sir Giorgio,
+         28/12/2026 sera): porta avanti tra giochi e manche.
+         Etichetta dopo i due punti, encodeURIComponent come
+         le altre scritte; senza etichetta, «▶ CONTINUA». */
+      var continuaLabel = turnoStato.slice("turno:continua".length).replace(/^:/, "");
+      try { continuaLabel = decodeURIComponent(continuaLabel); } catch (e) {}
+      continuaLabel = continuaLabel.trim();
+      b.classList.add("tocca-a-te");
+      b.textContent = continuaLabel ? continuaLabel : "▶ CONTINUA";
+    }
+    else if (turnoStato === "turno:mic-riapri") { b.classList.add("tocca-a-te", "mic"); b.textContent = "🎙️ RIAPRI IL MICROFONO"; }
     else if (turnoStato === "turno:mic-richiudi") { b.classList.add("tocca-a-te", "mic"); b.textContent = "🔴 RICHIUDI IL MICROFONO"; }
     else if (turnoStato === "turno:tu") { b.classList.add("tocca-a-te"); b.textContent = "TOCCA A TE"; }
     else if (turnoStato === "turno:altro") { b.classList.add("aspetta"); b.textContent = "Aspetta…"; b.disabled = true; }
@@ -835,6 +851,8 @@
         }
         if (what.indexOf("turno:") === 0) {
           turnoStato = what; applicaTurno();
+          if (what === "turno:continua" || what.indexOf("turno:continua:") === 0)
+            feedback("▶ Premete il tasto grande per continuare!", "#ffd75e");
           /* Domanda nuova = microfono del tablet spento; il
              pulsantone lo accende. Il telefono non ascolta. */
           return;
@@ -1084,7 +1102,7 @@
   })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
 
-  /* ===== Consenso una volta sola (v=23) =====
+  /* ===== Consenso una volta sola (v=24) =====
      Ripristinato come prima della risposta dal telefono:
      i telefoni sono solo telecomandi/pulsanti e il microfono
      che ascolta è quello del tablet / schermo principale;
@@ -1159,6 +1177,8 @@
       flashButton("done", "🎙️ Ti ascolto…", "🎙️ Microfono del tablet aperto: rispondete verso lo schermo!", "#4be38a");
     else if (turnoStato === "turno:mic-richiudi")
       flashButton("done", "🎙️ Microfono richiuso", "✅ Risposta consegnata allo schermo.", "#4be38a");
+    else if (turnoStato === "turno:continua" || turnoStato.indexOf("turno:continua:") === 0)
+      flashButton("done", "▶ Avanti!", "▶ Si continua sullo schermo…", "#4be38a");
     else
       flashButton("", "Inviato!", "📡 Segnale partito verso lo schermo del gioco…", "");
     if (phone.ackTimer) clearTimeout(phone.ackTimer);
