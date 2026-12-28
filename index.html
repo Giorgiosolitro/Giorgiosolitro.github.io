@@ -332,6 +332,15 @@
   </div>
 </div>
 
+<div id="passaManoPopup" class="hidden" role="alertdialog" aria-live="assertive" style="position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,10,40,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">
+  <div id="passaManoCard" style="text-align:center;color:#fff;width:min(94vw,520px);padding:30px 22px;border:4px solid #ffd75e;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 34px rgba(255,215,94,.35);animation:pop .18s ease-out;background:linear-gradient(180deg,#16265c,#060d22)">
+    <div style="font-size:84px;line-height:1;color:#ffd75e;text-shadow:0 6px 24px rgba(255,215,94,.45)">⇄</div>
+    <div style="font-weight:900;font-size:clamp(38px,10vw,56px);line-height:1.1;margin:14px 0;color:#ffd75e;letter-spacing:1px">PASSA LA MANO</div>
+    <div id="passaManoTesto" style="font-weight:800;font-size:clamp(22px,6vw,30px);line-height:1.3"></div>
+    <div style="font-weight:700;font-size:18px;line-height:1.35;margin-top:12px;opacity:.92">Dieci secondi scaduti: il titolo passa all'altra squadra.</div>
+  </div>
+</div>
+
 <div class="popup hidden" id="popup" role="alertdialog" aria-live="assertive">
   <div class="card">
     <div class="big" id="popupTitle">🔴 PULSANTE PREMUTO!</div>
@@ -368,13 +377,25 @@
      quello che ascolta la risposta. I telefoni sono solo
      telecomandi/pulsanti: niente riconoscimento sul telefono
      e niente invio della parola riconosciuta, ripristinato
-     il 28/12/2026 sera su richiesta di Sir Giorgio; v=24
+     il 28/12/2026 sera su richiesta di Sir Giorgio; v=25
      del QR),
      "turno:continua:<etichetta codificata>" (il tasto grande
      è anche il Continua che porta avanti tra giochi e
      manche: dentro il pulsantone c'è scritto l'etichetta
      mandata dallo schermo, o «▶ CONTINUA» senza etichetta;
      premendolo parte il solito buzz e lo schermo avanza),
+     "passa-mano:<blu|rossa>[:<nome squadra codificato>]"
+     (Catena Musicale, v=25: a catena finita la squadra ha
+     10 secondi per indovinare il titolo; scaduti, la mano
+     passa all'altra squadra come nell'originale. Lo schermo
+     manda questo ack a TUTTI i telecomandi, su entrambi i
+     codici squadra: su ogni telefono compare il pop-up
+     «PASSA LA MANO» col colore e il nome della squadra a
+     cui passa, e sparisce da solo dopo ~2,5 secondi o al
+     tocco. Nome facoltativo, encodeURIComponent; senza
+     nome si mostra «Squadra Blu» / «Squadra Rossa».
+     "passa-mano-off" lo nasconde subito. Retrocompatibile:
+     i vecchi telecomandi ignorano l'ack sconosciuto),
      "musica:on" / "musica:off" (stato della musichetta a tutti
      i telecomandi insieme: icone ON/OFF sincronizzate),
      payload esatto "ok" (tempo fermo, 3 secondi per rispondere),
@@ -734,6 +755,39 @@
     el.style.color = color || "";
   }
   var turnoStato = "";
+  var passaManoTimer = null, passaManoLast = "", passaManoLastAt = 0;
+  function nascondiPassaMano() {
+    if (passaManoTimer) { clearTimeout(passaManoTimer); passaManoTimer = null; }
+    var ov = $("passaManoPopup");
+    if (ov) { ov.classList.add("hidden"); ov.style.display = "none"; }
+  }
+  function mostraPassaMano(what) {
+    /* ack "passa-mano:<blu|rossa>[:<nome codificato>]" a
+       TUTTI i telecomandi (v=25): pop-up col colore/nome
+       della squadra a cui passa la mano, sparisce da solo. */
+    var now = Date.now();
+    if (what === passaManoLast && now - passaManoLastAt < 2500) return;
+    passaManoLast = what; passaManoLastAt = now;
+    var parts = what.split(":");
+    var rossa = parts[1] === "rossa";
+    var nome = "";
+    if (parts.length > 2) { try { nome = decodeURIComponent(parts.slice(2).join(":")); } catch (e) { nome = parts.slice(2).join(":"); } }
+    nome = nome.trim() || (rossa ? "Squadra Rossa" : "Squadra Blu");
+    var ov = $("passaManoPopup"), card = $("passaManoCard");
+    /* Grafica diversa dal classico verde/rosso delle
+       risposte (Sir Giorgio, 28/12/2026): oro su blu notte
+       con freccia di passaggio, stessa grafica dello
+       schermo principale; il colore della squadra a cui
+       passa resta solo come accento sul nome. */
+    card.style.background = "linear-gradient(180deg,#16265c,#060d22)";
+    card.style.borderColor = "#ffd75e";
+    $("passaManoTesto").style.color = rossa ? "#ff9d9d" : "#93c5fd";
+    $("passaManoTesto").textContent = "Tocca a " + nome + "!";
+    ov.classList.remove("hidden"); ov.style.display = "flex";
+    if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) {} }
+    if (passaManoTimer) clearTimeout(passaManoTimer);
+    passaManoTimer = setTimeout(nascondiPassaMano, 2500);
+  }
   function applicaTurno() {
     var b = $("buzzBtn");
     b.classList.remove("tocca-a-te", "aspetta", "done", "hold", "pressed", "mic");
@@ -857,6 +911,8 @@
              pulsantone lo accende. Il telefono non ascolta. */
           return;
         }
+        if (what.indexOf("passa-mano:") === 0 || what === "passa-mano") { mostraPassaMano(what); return; }
+        if (what === "passa-mano-off") { nascondiPassaMano(); return; }
         if (what.indexOf("terzo-offerta:") === 0) {
           var parts = what.split(":");
           var cp = $("compraPopup");
@@ -1102,7 +1158,7 @@
   })();
   (function(){ var si=$("compraSi"), no=$("compraNo"); if(si) si.addEventListener("click",function(){ pressComando("compra"); $("compraPopup").style.display="none"; }); if(no) no.addEventListener("click",function(){ pressComando("non-compro"); $("compraPopup").style.display="none"; }); })();
 
-  /* ===== Consenso una volta sola (v=24) =====
+  /* ===== Consenso una volta sola (v=25) =====
      Ripristinato come prima della risposta dal telefono:
      i telefoni sono solo telecomandi/pulsanti e il microfono
      che ascolta è quello del tablet / schermo principale;
@@ -1267,6 +1323,7 @@ $("menuSkip").addEventListener("click", function () { ensureAudio(); mostraPulsa
     show("phone");
     setTimeout(function () { $("codeInput").focus(); }, 50);
   });
+  $("passaManoPopup").addEventListener("click", nascondiPassaMano);
   $("phoneBack").addEventListener("click", function () { phoneCleanup(); show("home"); });
   $("phoneLeave").addEventListener("click", function () {
     phoneCleanup();
